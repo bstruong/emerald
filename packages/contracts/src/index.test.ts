@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  alphaJsonSchemas,
   parseCents,
   ReturnComputationSchema,
   ReturnInputSchema,
   W2FieldsSchema,
 } from "./index.js";
+
 
 const w2 = {
   employerToken: "[PAYER_1]",
@@ -69,7 +71,13 @@ describe("return contracts", () => {
     ).toThrow();
   });
 
-  it("still validates W-2 tokens used inside ReturnInput", () => {
+  it("exports Alpha JSON Schema with integer cents", () => {
     expect(W2FieldsSchema.parse(w2).ssnToken).toBe("[SSN_1]");
+    expect(alphaJsonSchemas.w2Fields.properties.wagesCents.type).toBe(
+      "integer",
+    );
+    expect(alphaJsonSchemas.returnComputation.properties.agiCents.type).toBe(
+      "integer",
+    );
   });
 });
