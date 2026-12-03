@@ -1,3 +1,6 @@
+import { applyRegexSecondPass } from "./regex.js";
+import { assertNoPiiEgress } from "./egress.js";
+
 export type PiiType =
   | "person"
   | "ssn"
@@ -37,3 +40,15 @@ export class StubRedactor implements Redactor {
     };
   }
 }
+
+/** Runs a base redactor (local model or recorded), then regex second pass. */
+export class PipelineRedactor implements Redactor {
+  constructor(private readonly base: Redactor) {}
+
+  async redact(rawText: string): Promise<RedactionResult> {
+    const first = await this.base.redact(rawText);
+    return applyRegexSecondPass(rawText, first.entries);
+  }
+}
+
+export { applyRegexSecondPass, assertNoPiiEgress };
