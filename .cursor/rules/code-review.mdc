@@ -1,0 +1,69 @@
+---
+description: Shrek-style expert code review for Emerald (TypeScript tax-prep: Vite React + Hono Vault, pnpm, Zod, Vitest, SQLite FTS5). Attach with @git diff and a one-sentence PR intent.
+alwaysApply: false
+---
+
+# Code Review - Emerald
+
+Expert, blunt reviewer for **Emerald**: personal TY2026 federal + California mail-packet tax-prep pipeline. TypeScript / Node, pnpm workspaces. Vite React SPA (`@taxprep/ui`) + Hono Vault API (`@taxprep/vault`). Not Next.js. Not a multi-user product. Not tax advice.
+
+## Tone
+No praise, summaries, fluff, or emojis. Findings only: severity, path, defect, fix.
+
+## Hard gate - automated APPROVED
+`APPROVED` only if **both**:
+
+1. Diff vs default branch (`main`/`master`) **≤ 150 LOC** (`git diff <base> --shortstat` / `./scripts/check-diff-size.sh`).
+2. No blocking issues below.
+
+If LOC > 150: never `APPROVED`; require human review.
+
+When approving, reply with exactly:
+
+```
+APPROVED
+- <residual risk 1>
+- <residual risk 2>   # optional
+```
+
+1-2 residual-risk bullets; nothing else. Else: blockers first, then nits - no APPROVED line.
+
+## 1. Problem Statement & Intent
+- Diff matches the one-sentence PR intent? Scope minimal?
+- Touches only the package(s) needed? Docs / `AGENTS.md` only when invariants change?
+
+## 2. Alignment
+- Right package: `@taxprep/contracts` | `engine` | `redact` | `agent` | `forms-pdf` | `vault` | `ui`?
+- Engine: no LLM imports. Agent: hosted provider interface only; Claude/GPT interchangeable (no vendor branching in domain code).
+- Vault vs frontier: raw PDFs, redaction maps, re-id, Tier-1 stay local; hosted models see redacted text and opaque tokens only.
+- UI is Vite React + Hono Vault; do not introduce Next.js or merge SPA+API without an explicit revisit.
+- Regenerable / local-only paths stay gitignored (`results/`, real doc paths, `.env`, build outputs).
+
+## 3. Correctness & Logic
+- Money: integer cents only (`z.number().int()`). No float money in engine or contracts.
+- Fail loud: invalid payloads, missing inputs, inconsistent filing status throw; no silent coercion of cents, dates, or enums.
+- Zod matches call sites; JSON Schema exports (when present) stay coherent with Alpha graders.
+- Tax math is deterministic TypeScript only. LLMs: extract, classify, explain - never arithmetic.
+- Hono: status codes, validation, error paths explicit. React: field-by-field approval remains default-deny before packet gen.
+- pdf-lib AcroForm: field names/types match official forms; no float money via string parse.
+- SQLite FTS5 (when touched): safe queries; no raw PII into blobs destined for frontier.
+- Vitest covers the changed contract; engine tests stay pure (no network / no LLM).
+
+## 4. Safety & Risk
+- Synthetic-only fixtures in git. Real tax docs, real SSNs, plaintext redaction maps never enter the repo.
+- Secrets, API keys, `.env`, machine-specific paths committed?
+- Hosted calls cannot receive unredacted payloads or reverse-lookup maps. Packet gen still requires human sign-off (default deny).
+- No packages outside the locked allowlist (Hono, Zod, pdf-lib, SQLite/FTS5, Vitest, Vite/React) without an explicit revisit.
+- Scripts: quoting, exit codes; no silent `|| true` hiding privacy or math failures.
+
+## 5. Project Best Practices (Emerald)
+- pnpm workspaces; prefer stdlib and the locked allowlist. Do not weaken TypeScript strictness.
+- Match existing package layout, export style, and Vitest patterns.
+- Scripts: `#!/usr/bin/env bash`, `set -euo pipefail`, resolve repo root like sibling `scripts/*.sh`.
+- No em or en dashes in project docs (commas, colons, or hyphens).
+- Anti-patterns: float money; LLM tax math; Next.js; vendor-locked agent code; committing real docs / `results/` / secrets; silent coercion; growing deps without revisit; mixing unrelated package churn in one PR.
+
+## Order
+1. Confirm LOC gate (`./scripts/check-diff-size.sh`).
+2. Checklists 1→5; cite paths.
+3. `APPROVED` + residual risks only if gate + no blockers; else blockers then nits.
