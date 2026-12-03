@@ -37,3 +37,30 @@ describe("hostedToolList", () => {
     }
   });
 });
+
+describe("structuredOutputWithMetrics", () => {
+  it("records InferenceMetric for every frontier call", async () => {
+    const { createMemoryMetricStore, createProvider, structuredOutputWithMetrics } =
+      await import("./index.js");
+    const store = createMemoryMetricStore();
+    const provider = createProvider("stub");
+    await structuredOutputWithMetrics({
+      provider,
+      request: {
+        model: "stub-model",
+        messages: [{ role: "user", content: "extract [PERSON_1]" }],
+        schemaName: "W2Fields",
+        schema: { type: "object" },
+      },
+      docId: "doc_synth_w2",
+      task: "extract",
+      runId: "run_1",
+      store,
+    });
+    const rows = store.list();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.provider).toBe("stub");
+    expect(rows[0]?.docId).toBe("doc_synth_w2");
+    expect(rows[0]?.costUsdMicros).toBe(0);
+  });
+});
