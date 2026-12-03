@@ -1,0 +1,39 @@
+export type PiiType =
+  | "person"
+  | "ssn"
+  | "ein"
+  | "address"
+  | "account"
+  | "payer";
+
+export type RedactionEntry = {
+  token: string;
+  piiType: PiiType;
+  /** Plaintext stays Vault-local; never send to frontier. */
+  plaintext: string;
+  start: number;
+  end: number;
+};
+
+export type RedactionResult = {
+  redactedText: string;
+  entries: RedactionEntry[];
+};
+
+/**
+ * Local redaction model interface.
+ * Weights / OpenAI-compatible endpoint still TBD; callers depend on this contract only.
+ */
+export interface Redactor {
+  redact(rawText: string): Promise<RedactionResult>;
+}
+
+/** Phase 0 stub: identity pass-through with empty map. Replace when local model is chosen. */
+export class StubRedactor implements Redactor {
+  async redact(rawText: string): Promise<RedactionResult> {
+    return {
+      redactedText: rawText,
+      entries: [],
+    };
+  }
+}
