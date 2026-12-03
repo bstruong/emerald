@@ -1,3 +1,6 @@
+import { applyRegexSecondPass } from "./regex.js";
+import { assertNoPiiEgress } from "./egress.js";
+
 export type PiiType =
   | "person"
   | "ssn"
@@ -48,5 +51,4 @@ export class PipelineRedactor implements Redactor {
   }
 }
 
-export { applyRegexSecondPass } from "./regex.js";
-export { assertNoPiiEgress } from "./egress.js";
+export { applyRegexSecondPass, assertNoPiiEgress };
