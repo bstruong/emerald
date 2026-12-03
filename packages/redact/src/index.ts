@@ -52,3 +52,6 @@ export class PipelineRedactor implements Redactor {
 }
 
 export { applyRegexSecondPass, assertNoPiiEgress };
+
+export { RecordedRedactor } from "./recorded.js";
+export { recallForTypes } from "./recall.js";
