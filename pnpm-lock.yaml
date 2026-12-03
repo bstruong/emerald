@@ -66,6 +66,18 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@22.20.7)(jsdom@27.4.0)(tsx@4.23.15)
 
+  packages/irs-index:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.19.1
+        version: 22.20.7
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@22.20.7)(jsdom@27.4.0)(tsx@4.23.15)
+
   packages/redact:
     devDependencies:
       typescript:
