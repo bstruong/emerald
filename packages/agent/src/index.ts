@@ -79,3 +79,12 @@ export {
   metricFromResponse,
 } from "./metrics.js";
 export { structuredOutputWithMetrics } from "./instrumented.js";
+
+export {
+  runExtractLoop,
+  ScriptedFrontierProvider,
+} from "./extract-loop.js";
+export type {
+  RedactedDocument,
+  ExtractedDocument,
+} from "./extract-loop.js";
