@@ -24,3 +24,16 @@ describe("createProvider", () => {
     expect(() => createProvider("anthropic")).toThrow(/not implemented/);
   });
 });
+
+describe("hostedToolList", () => {
+  it("registers Tier-2 tools only (no Tier-1)", async () => {
+    const { hostedToolList, TIER1_TOOL_NAMES, TIER2_TOOL_NAMES } = await import(
+      "./tools.js"
+    );
+    const names = hostedToolList().map((t) => t.name);
+    expect(names).toEqual([...TIER2_TOOL_NAMES]);
+    for (const tier1 of TIER1_TOOL_NAMES) {
+      expect(names).not.toContain(tier1);
+    }
+  });
+});
