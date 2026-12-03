@@ -26,15 +26,16 @@ export async function structuredOutputWithMetrics(
   const started = Date.now();
   const response = await options.provider.structuredOutput(options.request);
   const latencyMs = response.latencyMs || Date.now() - started;
-  options.store.record(
-    metricFromResponse({
-      response: { ...response, latencyMs },
-      docId: options.docId,
-      task: options.task,
-      runId: options.runId,
-      costUsdMicros: options.costUsdMicros,
-    }),
-  );
+  const metricArgs = {
+    response: { ...response, latencyMs },
+    docId: options.docId,
+    task: options.task,
+    runId: options.runId,
+    ...(options.costUsdMicros !== undefined
+      ? { costUsdMicros: options.costUsdMicros }
+      : {}),
+  };
+  options.store.record(metricFromResponse(metricArgs));
   return response;
 }
 
