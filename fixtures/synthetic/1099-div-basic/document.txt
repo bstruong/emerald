@@ -1,0 +1,7 @@
+SYNTHETIC Form 1099-DIV Tax Year 2026
+Payer: SYNTHETIC Fund Services
+Account: 99990002
+Recipient: Alex Synthetic
+Ordinary dividends: 500.00
+Qualified dividends: 400.00
+Capital gain distributions: 50.00

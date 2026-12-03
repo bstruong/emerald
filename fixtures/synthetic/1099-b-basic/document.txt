@@ -1,0 +1,6 @@
+SYNTHETIC Form 1099-B Tax Year 2026
+Payer: SYNTHETIC Brokerage
+Account: 99990003
+Recipient: Alex Synthetic
+Description: SYNTHETIC ETF
+Proceeds: 1000.00 Basis: 800.00 Wash: 0.00 Term: long Covered: yes

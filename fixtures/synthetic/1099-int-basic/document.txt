@@ -1,0 +1,6 @@
+SYNTHETIC Form 1099-INT Tax Year 2026
+Payer: SYNTHETIC Credit Union
+Account: 99990001
+Recipient: Alex Synthetic
+Interest income: 123.45
+Tax-exempt interest: 0.00
