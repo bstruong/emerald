@@ -1,0 +1,14 @@
+SYNTHETIC Form W-2 Tax Year 2026
+Employer: SYNTHETIC Payroll Inc
+EIN: 00-0000001
+Employee: Alex Synthetic
+SSN: 000-00-0001
+Address: 100 Fake Street, Springfield CA 99999
+Wages tips other compensation: 85000.00
+Federal income tax withheld: 12000.00
+Social security wages: 85000.00
+Social security tax withheld: 5270.00
+Medicare wages and tips: 85000.00
+Medicare tax withheld: 1232.50
+State wages tips etc: 85000.00
+State income tax: 4000.00
