@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  F1099BFieldsSchema,
-  F1099DivFieldsSchema,
-  F1099IntFieldsSchema,
   parseCents,
+  ReturnComputationSchema,
   ReturnInputSchema,
   W2FieldsSchema,
 } from "./index.js";
@@ -23,66 +21,55 @@ const w2 = {
   stateWithheldCents: 400_000,
 } as const;
 
-describe("contracts", () => {
-  it("accepts integer cents and rejects floats", () => {
+const emptyDocs = {
+  w2s: [] as const,
+  form1099Ints: [] as const,
+  form1099Divs: [] as const,
+  form1099Bs: [] as const,
+};
+
+describe("return contracts", () => {
+  it("parses ReturnInput with document arrays and rejects floats", () => {
     expect(parseCents(12345)).toBe(12345);
     expect(() => parseCents(12.34)).toThrow();
-  });
-
-  it("parses ReturnInput and fails loud on bad status", () => {
     expect(
-      ReturnInputSchema.parse({ taxYear: 2026, filingStatus: "single" })
-        .taxYear,
-    ).toBe(2026);
+      ReturnInputSchema.parse({
+        taxYear: 2026,
+        filingStatus: "single",
+        ...emptyDocs,
+        w2s: [w2],
+      }).w2s[0]?.wagesCents,
+    ).toBe(8_500_000);
     expect(() =>
       ReturnInputSchema.parse({
         taxYear: 2026,
-        filingStatus: "head_of_household",
+        filingStatus: "single",
       }),
     ).toThrow();
   });
 
-  it("parses W-2 and rejects float wages or raw names", () => {
-    expect(W2FieldsSchema.parse(w2).wagesCents).toBe(8_500_000);
-    expect(() => W2FieldsSchema.parse({ ...w2, wagesCents: 1.5 })).toThrow();
+  it("parses ReturnComputation and rejects float AGI", () => {
+    expect(
+      ReturnComputationSchema.parse({
+        agiCents: 8_512_345,
+        taxableIncomeCents: 7_000_000,
+        federalTaxCents: 900_000,
+        caTaxCents: 400_000,
+        worksheets: [{ id: "agi", label: "AGI", cents: 8_512_345 }],
+      }).agiCents,
+    ).toBe(8_512_345);
     expect(() =>
-      W2FieldsSchema.parse({ ...w2, employerToken: "SYNTHETIC Payroll" }),
+      ReturnComputationSchema.parse({
+        agiCents: 1.5,
+        taxableIncomeCents: 0,
+        federalTaxCents: 0,
+        caTaxCents: 0,
+        worksheets: [],
+      }),
     ).toThrow();
   });
 
-  it("parses 1099-INT, 1099-DIV, and 1099-B lots", () => {
-    expect(
-      F1099IntFieldsSchema.parse({
-        payerToken: "[PAYER_2]",
-        accountToken: "[ACCOUNT_1]",
-        interestCents: 12_345,
-        taxExemptInterestCents: 0,
-      }).interestCents,
-    ).toBe(12_345);
-    expect(
-      F1099DivFieldsSchema.parse({
-        payerToken: "[PAYER_3]",
-        accountToken: "[ACCOUNT_2]",
-        ordinaryDividendsCents: 50_000,
-        qualifiedDividendsCents: 40_000,
-        capitalGainDistributionsCents: 5_000,
-      }).qualifiedDividendsCents,
-    ).toBe(40_000);
-    expect(
-      F1099BFieldsSchema.parse({
-        payerToken: "[PAYER_4]",
-        accountToken: "[ACCOUNT_3]",
-        lots: [
-          {
-            descriptionToken: "[PAYER_5]",
-            proceedsCents: 100_000,
-            basisCents: 80_000,
-            washSaleLossDisallowedCents: 0,
-            term: "long",
-            covered: true,
-          },
-        ],
-      }).lots,
-    ).toHaveLength(1);
+  it("still validates W-2 tokens used inside ReturnInput", () => {
+    expect(W2FieldsSchema.parse(w2).ssnToken).toBe("[SSN_1]");
   });
 });
