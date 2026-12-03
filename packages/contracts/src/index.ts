@@ -78,13 +78,35 @@ export const F1099BFieldsSchema = z.object({
 });
 export type F1099BFields = z.infer<typeof F1099BFieldsSchema>;
 
-/** Stub ReturnInput; next Phase 1 slice expands computation shapes. */
+/** Approved tokenized fields feeding the deterministic engines. */
 export const ReturnInputSchema = z.object({
   taxYear: TaxYearSchema,
   filingStatus: FilingStatusSchema,
+  w2s: z.array(W2FieldsSchema),
+  form1099Ints: z.array(F1099IntFieldsSchema),
+  form1099Divs: z.array(F1099DivFieldsSchema),
+  form1099Bs: z.array(F1099BFieldsSchema),
 });
 export type ReturnInput = z.infer<typeof ReturnInputSchema>;
+
+export const WorksheetLineSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  cents: CentsSchema,
+});
+export type WorksheetLine = z.infer<typeof WorksheetLineSchema>;
+
+/** Engine output; all money fields remain integer cents. */
+export const ReturnComputationSchema = z.object({
+  agiCents: CentsSchema,
+  taxableIncomeCents: CentsSchema,
+  federalTaxCents: CentsSchema,
+  caTaxCents: CentsSchema,
+  worksheets: z.array(WorksheetLineSchema),
+});
+export type ReturnComputation = z.infer<typeof ReturnComputationSchema>;
 
 export function parseCents(value: unknown): Cents {
   return CentsSchema.parse(value);
 }
+
