@@ -1,22 +1,24 @@
-import type { Cents, ReturnInput } from "@taxprep/contracts";
+import type { ReturnInput } from "@taxprep/contracts";
+import { computeFederalRollup } from "./federal.js";
 
-export type ReturnComputationStub = {
-  agiCents: Cents;
-  taxableIncomeCents: Cents;
-  taxCents: Cents;
-};
+export {
+  computeFederalRollup,
+  computeScheduleB,
+  computeScheduleDNet,
+  STANDARD_DEDUCTION_2026_CENTS,
+} from "./federal.js";
+export type { FederalRollup } from "./federal.js";
 
-/**
- * Deterministic tax engine stub.
- * Phase 3 implements federal + CA worksheets. No LLM imports allowed here.
- */
-export function computeReturnStub(input: ReturnInput): ReturnComputationStub {
-  if (input.taxYear !== 2026) {
-    throw new Error(`Unsupported tax year: ${String(input.taxYear)}`);
-  }
+/** Compatibility wrapper; tax brackets land in a later Phase 3 slice. */
+export function computeReturnStub(input: ReturnInput): {
+  agiCents: number;
+  taxableIncomeCents: number;
+  taxCents: number;
+} {
+  const rollup = computeFederalRollup(input);
   return {
-    agiCents: 0,
-    taxableIncomeCents: 0,
+    agiCents: rollup.agiCents,
+    taxableIncomeCents: rollup.taxableIncomeCents,
     taxCents: 0,
   };
 }
