@@ -26,3 +26,10 @@ export async function fillFormStub(
   void request.values;
   return createBlankStubPdf();
 }
+
+export {
+  buildMailingChecklist,
+  buildPacket,
+  type MailingChecklistItem,
+  type PacketResult,
+} from "./packet.js";

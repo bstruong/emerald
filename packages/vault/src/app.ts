@@ -5,6 +5,7 @@ import {
   StubRedactor,
   type Redactor,
 } from "@taxprep/redact";
+import { buildPacket } from "@taxprep/forms-pdf";
 import { computeApprovedReturn, seedMoneyFields } from "./return-summary.js";
 
 export type HealthResponse = {
@@ -145,10 +146,22 @@ export function createApp(
     return c.json({ signedOff: true });
   });
 
-  /** Packet fill lands next; this gate refuses until human sign-off. */
-  app.post("/api/packet", (c) => {
-    if (!signedOff) throw new Error("sign-off required before packet generation");
-    return c.json({ ok: true, status: "signed_off_ready" });
+  app.post("/api/packet", async (c) => {
+    if (!signedOff) {
+      return c.json({ error: "sign-off required before packet generation" }, 403);
+    }
+    const packet = await buildPacket({
+      signedOff: true,
+      values: { filingStatus: "single" },
+    });
+    return c.json({
+      ok: true,
+      checklist: packet.checklist,
+      forms: packet.forms.map((f) => ({
+        formId: f.formId,
+        byteLength: f.pdfBytes.byteLength,
+      })),
+    });
   });
 
   return app;
