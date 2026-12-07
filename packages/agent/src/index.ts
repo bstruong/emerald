@@ -118,3 +118,5 @@ export {
 export type {
   ProviderReviewResult, ReviewFieldRow, ReviewFlag, ReviewFlagKind, ReviewReturnSummary,
 } from "./review.js";
+export { aggregateProviderFlags, runSecondOpinionReview } from "./aggregate.js";
+export type { AggregatedFlag, AggregateReviewResult } from "./aggregate.js";

@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { IrsIndex } from "@taxprep/irs-index";
 import { searchIrsInstructions } from "@taxprep/irs-index";
 import type { FrontierProvider, ProviderId } from "./index.js";
+import { structuredOutputWithMetrics } from "./instrumented.js";
+import type { InferenceMetricStore } from "./metrics.js";
 
 /** Advisory only: models never auto-approve; Alpha graders stay deterministic. */
 export const ReviewFlagKindSchema = z.enum([
@@ -63,20 +65,25 @@ export async function reviewWithProvider(args: {
   fields: readonly ReviewFieldRow[];
   returnSummary: ReviewReturnSummary;
   index: IrsIndex;
+  store?: InferenceMetricStore;
+  runId?: string;
+  docId?: string;
 }): Promise<ProviderReviewResult> {
-  const response = await args.provider.structuredOutput({
+  const request = {
     model: args.model,
     messages: [{
-      role: "user",
-      content: JSON.stringify({
-        fields: args.fields,
-        returnSummary: args.returnSummary,
-        task: "second_opinion_review",
-      }),
+      role: "user" as const,
+      content: JSON.stringify({ fields: args.fields, returnSummary: args.returnSummary, task: "second_opinion_review" }),
     }],
     schemaName: "ReviewFlags",
     schema: { type: "object", properties: { flags: { type: "array" } } },
-  });
+  };
+  const response = args.store && args.runId
+    ? await structuredOutputWithMetrics({
+        provider: args.provider, request, store: args.store, runId: args.runId,
+        docId: args.docId ?? "review", task: "second_opinion_review",
+      })
+    : await args.provider.structuredOutput(request);
   const { kept, droppedUncited } = filterCitedFlags(
     args.index,
     ReviewFlagsPayloadSchema.parse(response.data).flags,
