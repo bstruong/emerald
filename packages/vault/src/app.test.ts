@@ -65,5 +65,13 @@ describe("Vault redacted preview", () => {
     expect(computation.agiCents).toBe(8_500_000);
     expect(computation.federalTaxCents).toBeGreaterThan(0);
     expect(computation.caTaxCents).toBeGreaterThan(0);
+    expect((await app.request("/api/packet", { method: "POST" })).status).toBe(500);
+    expect(await (await app.request("/api/signoff", { method: "POST" })).json()).toEqual({
+      signedOff: true,
+    });
+    expect(await (await app.request("/api/packet", { method: "POST" })).json()).toEqual({
+      ok: true,
+      status: "signed_off_ready",
+    });
   });
 });

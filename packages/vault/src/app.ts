@@ -41,12 +41,22 @@ function requireDoc(store: VaultDocument[], id: string): VaultDocument {
   return doc;
 }
 
+function assertAllFieldsReviewed(store: VaultDocument[]): void {
+  if (store.length === 0) throw new Error("no documents uploaded");
+  for (const doc of store) {
+    for (const field of doc.fields) {
+      if (field.status === "pending") throw new Error(`field ${field.id} is pending`);
+    }
+  }
+}
+
 export function createApp(
   store: VaultDocument[] = [],
   redactor: Redactor = new PipelineRedactor(new StubRedactor()),
 ): Hono {
   const app = new Hono();
   let nextId = 1;
+  let signedOff = false;
 
   app.use(
     "*",
@@ -125,6 +135,21 @@ export function createApp(
   });
 
   app.get("/api/return", (c) => c.json(computeApprovedReturn(store)));
+
+  app.get("/api/signoff", (c) => c.json({ signedOff }));
+
+  app.post("/api/signoff", (c) => {
+    assertAllFieldsReviewed(store);
+    computeApprovedReturn(store);
+    signedOff = true;
+    return c.json({ signedOff: true });
+  });
+
+  /** Packet fill lands next; this gate refuses until human sign-off. */
+  app.post("/api/packet", (c) => {
+    if (!signedOff) throw new Error("sign-off required before packet generation");
+    return c.json({ ok: true, status: "signed_off_ready" });
+  });
 
   return app;
 }
