@@ -7,15 +7,16 @@ Deterministic graders only. Hosted models are never asked whether an answer is c
 | Task | Gate |
 |------|------|
 | `engine-schedule-d-net` | gate Pass@1 = 1.0 |
-| `isolation-no-pii-egress` | gate Pass@1 = 1.0 (packaged later) |
-| `extract-w2-fields` | graded Pass@1 target >= 0.90 (packaged later) |
+| `isolation-no-pii-egress` | gate Pass@1 = 1.0 |
+| `extract-w2-fields` | graded Pass@1 target >= 0.90 |
 | `redact-w2-basic` | recall >= 0.99 (existing Vitest) |
 
-## Run the oracle task locally
+## Run graded tasks locally
 
 ```bash
 pnpm --filter @taxprep/engine test
+pnpm --filter @taxprep/redact test
+pnpm --filter @taxprep/contracts test
 ```
 
-The engine package loads `tasks/engine-schedule-d-net/expected.json` and asserts Schedule D netting.
-Set `ALPHA_ROOT` later to point an Alpha harness at this `scenarios/` tree.
+Packages load task `expected.json` fixtures and assert gates. Set `ALPHA_ROOT` later for an Alpha harness.
