@@ -1,0 +1,7 @@
+{
+  "id": "second-opinion-review",
+  "skill": "review",
+  "grader": "oracle",
+  "executor": "nop",
+  "description": "Scripted multi-model second-opinion: cited flags kept, uncited dropped, never auto-approves."
+}
