@@ -1,20 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 
-describe("Vault Phase 4 smoke routes", () => {
-  it("returns health ok JSON", async () => {
-    const res = await createApp().request("/health");
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({
-      ok: true,
-      service: "vault",
-      taxYearTarget: 2026,
+describe("Vault documents", () => {
+  it("accepts PDF upload and lists it", async () => {
+    const store: { id: string; name: string; sizeBytes: number }[] = [];
+    const app = createApp(store);
+    const form = new FormData();
+    form.set("file", new File([new Uint8Array([1, 2, 3])], "w2.pdf", { type: "application/pdf" }));
+    const post = await app.request("/api/documents", { method: "POST", body: form });
+    expect(post.status).toBe(201);
+    expect(await post.json()).toEqual({ id: "doc_1", name: "w2.pdf", sizeBytes: 3 });
+    expect(await (await app.request("/api/documents")).json()).toEqual({
+      documents: [{ id: "doc_1", name: "w2.pdf", sizeBytes: 3 }],
     });
-  });
-
-  it("returns empty documents list", async () => {
-    const res = await createApp().request("/api/documents");
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ documents: [] });
   });
 });

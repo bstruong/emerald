@@ -1,22 +1,36 @@
 import { useState } from "react";
 
 type Screen = "upload" | "documents" | "fields" | "summary" | "signoff";
+type VaultDocument = { id: string; name: string; sizeBytes: number };
 const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", "signoff"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("upload");
-  const [docsNote, setDocsNote] = useState("Documents not loaded.");
+  const [documents, setDocuments] = useState<VaultDocument[]>([]);
+  const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
 
   async function loadDocuments() {
+    const res = await fetch("/api/documents");
+    if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+    const body = (await res.json()) as { documents: VaultDocument[] };
+    setDocuments(body.documents);
+    return body.documents;
+  }
+
+  async function onUpload(file: File | undefined) {
+    if (!file) return;
     setBusy(true);
     try {
-      const res = await fetch("/api/documents");
+      const form = new FormData();
+      form.set("file", file);
+      const res = await fetch("/api/documents", { method: "POST", body: form });
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-      const body = (await res.json()) as { documents: unknown[] };
-      setDocsNote(`documents=${String(body.documents.length)}`);
+      const docs = await loadDocuments();
+      setNote(`uploaded=${file.name}; documents=${String(docs.length)}`);
+      setScreen("documents");
     } catch (err) {
-      setDocsNote(`Documents failed: ${err instanceof Error ? err.message : String(err)}`);
+      setNote(`Upload failed: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setBusy(false);
     }
@@ -34,12 +48,27 @@ export function App() {
         ))}
       </nav>
       <section className="panel">
-        {screen === "documents" ? (
+        {screen === "upload" ? (
           <>
-            <button type="button" onClick={() => void loadDocuments()} disabled={busy}>
-              {busy ? "Loading…" : "Refresh documents"}
-            </button>
-            <div className="status" data-testid="documents-status">{docsNote}</div>
+            <input
+              data-testid="upload-input"
+              type="file"
+              accept="application/pdf,.pdf"
+              disabled={busy}
+              onChange={(e) => void onUpload(e.target.files?.[0])}
+            />
+            <div className="status" data-testid="upload-status">{note}</div>
+          </>
+        ) : screen === "documents" ? (
+          <>
+            <ul data-testid="documents-list">
+              {documents.map((d) => (
+                <li key={d.id}>
+                  {d.id}: {d.name} ({d.sizeBytes} bytes)
+                </li>
+              ))}
+            </ul>
+            <div className="status" data-testid="documents-status">{note}</div>
           </>
         ) : (
           <p data-testid="empty-screen">{screen} screen: empty shell.</p>
