@@ -1,0 +1,1 @@
+{"id":"classify-form-type","skill":"classify","grader":"oracle","executor":"nop","description":"Classify redacted docs into FormType; gate Pass@1 = 1.0."}
