@@ -12,6 +12,7 @@ export function App() {
   const [fields, setFields] = useState<FieldRow[]>([]);
   const [preview, setPreview] = useState("");
   const [summary, setSummary] = useState("");
+  const [signedOff, setSignedOff] = useState(false);
   const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
 
@@ -183,6 +184,51 @@ export function App() {
           <>
             <pre data-testid="return-summary">{summary}</pre>
             <div className="status" data-testid="summary-status">{note}</div>
+          </>
+        ) : screen === "signoff" ? (
+          <>
+            <button
+              type="button"
+              data-testid="signoff-button"
+              disabled={busy || signedOff}
+              onClick={() => {
+                setBusy(true);
+                void fetch("/api/signoff", { method: "POST" })
+                  .then(async (res) => {
+                    if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+                    const body = (await res.json()) as { signedOff: boolean };
+                    setSignedOff(body.signedOff);
+                    setNote(body.signedOff ? "signed off" : "sign-off failed");
+                  })
+                  .catch((err: unknown) =>
+                    setNote(`Sign-off failed: ${err instanceof Error ? err.message : String(err)}`),
+                  )
+                  .finally(() => setBusy(false));
+              }}
+            >
+              {signedOff ? "Signed off" : "Sign off return"}
+            </button>
+            <button
+              type="button"
+              data-testid="packet-button"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                void fetch("/api/packet", { method: "POST" })
+                  .then(async (res) => {
+                    if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+                    const body = (await res.json()) as { status: string };
+                    setNote(`packet=${body.status}`);
+                  })
+                  .catch((err: unknown) =>
+                    setNote(`Packet failed: ${err instanceof Error ? err.message : String(err)}`),
+                  )
+                  .finally(() => setBusy(false));
+              }}
+            >
+              Generate packet
+            </button>
+            <div className="status" data-testid="signoff-status">{note}</div>
           </>
         ) : (
           <p data-testid="empty-screen">{screen} screen: empty shell.</p>
