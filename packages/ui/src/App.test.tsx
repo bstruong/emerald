@@ -8,13 +8,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("App upload", () => {
-  it("posts a PDF and lists documents", async () => {
+describe("App redacted preview", () => {
+  it("uploads then shows redacted preview text", async () => {
     const docs: { id: string; name: string; sizeBytes: number }[] = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo, init?: RequestInit) => {
-        if (String(input).includes("/api/documents") && init?.method === "POST") {
+        const url = String(input);
+        if (url.includes("/preview")) {
+          return Response.json({
+            id: "doc_1",
+            name: "w2.pdf",
+            redactedText: "Employee [PERSON_1] SSN [SSN_1]",
+            entryCount: 2,
+          });
+        }
+        if (url.includes("/api/documents") && init?.method === "POST") {
           docs.push({ id: "doc_1", name: "w2.pdf", sizeBytes: 3 });
           return Response.json(docs[0], { status: 201 });
         }
@@ -36,9 +45,13 @@ describe("App upload", () => {
     });
     await vi.waitFor(() => {
       expect(host.querySelector("[data-testid='documents-list']")?.textContent).toContain("w2.pdf");
-      expect(host.querySelector("[data-testid='documents-status']")?.textContent).toContain(
-        "documents=1",
-      );
+    });
+    const open = [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("doc_1"));
+    await act(async () => {
+      open?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await vi.waitFor(() => {
+      expect(host.querySelector("[data-testid='redacted-preview']")?.textContent).toContain("[SSN_1]");
     });
     root.unmount();
   });
