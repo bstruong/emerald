@@ -19,5 +19,6 @@ pnpm --filter @taxprep/forms-pdf test
 
 echo
 echo "Graders green: redact recall, isolation, extract JsonSchema, classify, engine oracle, packet gate."
+echo "Cost/latency: fixtures/synthetic/run-summary.sample.json; live -> results/ (gitignored)."
 echo "Next: pnpm dev:vault && pnpm dev:ui  -> approve -> compute -> sign-off -> mailing checklist."
 echo "Done. No real tax docs were used."
