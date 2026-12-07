@@ -2,11 +2,14 @@ import { useState } from "react";
 
 type Screen = "upload" | "documents" | "fields" | "summary" | "signoff";
 type VaultDocument = { id: string; name: string; sizeBytes: number };
+type FieldRow = { id: string; path: string; value: string; status: string };
 const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", "signoff"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("upload");
   const [documents, setDocuments] = useState<VaultDocument[]>([]);
+  const [activeDocId, setActiveDocId] = useState<string | null>(null);
+  const [fields, setFields] = useState<FieldRow[]>([]);
   const [preview, setPreview] = useState("");
   const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
@@ -27,6 +30,8 @@ export function App() {
       form.set("file", file);
       const res = await fetch("/api/documents", { method: "POST", body: form });
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+      const created = (await res.json()) as VaultDocument;
+      setActiveDocId(created.id);
       const docs = await loadDocuments();
       setNote(`uploaded=${file.name}; documents=${String(docs.length)}`);
       setScreen("documents");
@@ -40,6 +45,7 @@ export function App() {
   async function openPreview(id: string) {
     setBusy(true);
     try {
+      setActiveDocId(id);
       const res = await fetch(`/api/documents/${id}/preview`);
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
       const body = (await res.json()) as { redactedText: string; entryCount: number };
@@ -52,13 +58,48 @@ export function App() {
     }
   }
 
+  async function loadFields(docId: string) {
+    const res = await fetch(`/api/documents/${docId}/fields`);
+    if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+    const body = (await res.json()) as { fields: FieldRow[] };
+    setFields(body.fields);
+  }
+
+  async function mutateField(fieldId: string, kind: "approve" | "edit", value = "") {
+    if (!activeDocId) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/documents/${activeDocId}/fields/${fieldId}/${kind}`,
+        kind === "edit"
+          ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ value }) }
+          : { method: "POST" },
+      );
+      if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+      await loadFields(activeDocId);
+      setNote(`${kind}=${fieldId}`);
+    } catch (err) {
+      setNote(`${kind} failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+
+
   return (
     <main>
       <h1>Emerald</h1>
       <p>Vault review shell. Default deny until you approve each field.</p>
       <nav aria-label="Review steps">
         {SCREENS.map((id) => (
-          <button key={id} type="button" onClick={() => setScreen(id)}>
+          <button
+            key={id}
+            type="button"
+            onClick={() => {
+              setScreen(id);
+              if (id === "fields" && activeDocId) void loadFields(activeDocId);
+            }}
+          >
             {id}
           </button>
         ))}
@@ -88,6 +129,33 @@ export function App() {
             </ul>
             <pre data-testid="redacted-preview">{preview}</pre>
             <div className="status" data-testid="documents-status">{note}</div>
+          </>
+        ) : screen === "fields" ? (
+          <>
+            <ul data-testid="fields-list">
+              {fields.map((f) => (
+                <li key={f.id}>
+                  {f.path}={f.value} [{f.status}]
+                  <button
+                    type="button"
+                    data-testid={`approve-${f.id}`}
+                    disabled={busy || f.status !== "pending"}
+                    onClick={() => void mutateField(f.id, "approve")}
+                  >
+                    approve
+                  </button>
+                  <button
+                    type="button"
+                    data-testid={`edit-${f.id}`}
+                    disabled={busy || !activeDocId}
+                    onClick={() => void mutateField(f.id, "edit", `${f.value}-edited`)}
+                  >
+                    edit
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="status" data-testid="fields-status">{note}</div>
           </>
         ) : (
           <p data-testid="empty-screen">{screen} screen: empty shell.</p>
