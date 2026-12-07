@@ -1,0 +1,1 @@
+{"id":"redact-w2-basic","skill":"redact","grader":"recall","executor":"nop","description":"W-2 redact recall for SSN/person/address >= 0.99."}
