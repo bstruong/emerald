@@ -32,5 +32,22 @@ describe("Vault redacted preview", () => {
     expect(body.redactedText).not.toMatch(/\b000-00-0001\b/);
     expect(body.entryCount).toBeGreaterThan(0);
     expect(JSON.stringify(body)).not.toContain("000-00-0001");
+    const listed = (await (await app.request(`/api/documents/${id}/fields`)).json()) as {
+      fields: Array<{ id: string; status: string }>;
+    };
+    expect(listed.fields.every((f) => f.status === "pending")).toBe(true);
+    const fieldId = listed.fields[0]!.id;
+    expect(
+      await (await app.request(`/api/documents/${id}/fields/${fieldId}/approve`, { method: "POST" })).json(),
+    ).toMatchObject({ status: "approved" });
+    expect(
+      await (
+        await app.request(`/api/documents/${id}/fields/${fieldId}/edit`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ value: "[TOKEN_EDIT]" }),
+        })
+      ).json(),
+    ).toMatchObject({ status: "edited", value: "[TOKEN_EDIT]" });
   });
 });

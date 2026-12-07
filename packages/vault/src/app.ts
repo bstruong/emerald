@@ -12,12 +12,16 @@ export type HealthResponse = {
   taxYearTarget: 2026;
 };
 
+export type FieldStatus = "pending" | "approved" | "edited";
+export type FieldRow = { id: string; path: string; value: string; status: FieldStatus };
+
 export type VaultDocument = {
   id: string;
   name: string;
   sizeBytes: number;
   /** Vault-local only; never returned on list/preview JSON. */
   rawText: string;
+  fields: FieldRow[];
 };
 
 export type DocumentMeta = {
@@ -28,6 +32,12 @@ export type DocumentMeta = {
 
 function meta(doc: VaultDocument): DocumentMeta {
   return { id: doc.id, name: doc.name, sizeBytes: doc.sizeBytes };
+}
+
+function requireDoc(store: VaultDocument[], id: string): VaultDocument {
+  const doc = store.find((d) => d.id === id);
+  if (!doc) throw new Error("document not found");
+  return doc;
 }
 
 export function createApp(
@@ -57,19 +67,26 @@ export function createApp(
     const file = (await c.req.parseBody())["file"];
     if (!(file instanceof File)) throw new Error("file is required");
     if (!file.name.toLowerCase().endsWith(".pdf")) throw new Error("only PDF uploads are accepted");
+    const rawText = await file.text();
+    const redacted = await redactor.redact(rawText);
     const doc: VaultDocument = {
       id: `doc_${String(nextId++)}`,
       name: file.name,
       sizeBytes: file.size,
-      rawText: await file.text(),
+      rawText,
+      fields: redacted.entries.map((e, i) => ({
+        id: `field_${String(i + 1)}`,
+        path: e.piiType,
+        value: e.token,
+        status: "pending",
+      })),
     };
     store.push(doc);
     return c.json(meta(doc), 201);
   });
 
   app.get("/api/documents/:id/preview", async (c) => {
-    const doc = store.find((d) => d.id === c.req.param("id"));
-    if (!doc) throw new Error("document not found");
+    const doc = requireDoc(store, c.req.param("id"));
     const result = await redactor.redact(doc.rawText);
     return c.json({
       id: doc.id,
@@ -77,6 +94,32 @@ export function createApp(
       redactedText: result.redactedText,
       entryCount: result.entries.length,
     });
+  });
+
+  app.get("/api/documents/:id/fields", (c) => {
+    const doc = requireDoc(store, c.req.param("id"));
+    return c.json({ documentId: doc.id, fields: doc.fields });
+  });
+
+  app.post("/api/documents/:id/fields/:fieldId/approve", (c) => {
+    const doc = requireDoc(store, c.req.param("id"));
+    const field = doc.fields.find((f) => f.id === c.req.param("fieldId"));
+    if (!field) throw new Error("field not found");
+    field.status = "approved";
+    return c.json(field);
+  });
+
+  app.post("/api/documents/:id/fields/:fieldId/edit", async (c) => {
+    const body = (await c.req.json()) as { value?: unknown };
+    if (typeof body.value !== "string" || body.value.length === 0) {
+      throw new Error("value must be a non-empty string");
+    }
+    const doc = requireDoc(store, c.req.param("id"));
+    const field = doc.fields.find((f) => f.id === c.req.param("fieldId"));
+    if (!field) throw new Error("field not found");
+    field.value = body.value;
+    field.status = "edited";
+    return c.json(field);
   });
 
   return app;
