@@ -8,29 +8,36 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("App", () => {
-  it("renders review shell and empty documents", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ documents: [] })));
+describe("App upload", () => {
+  it("posts a PDF and lists documents", async () => {
+    const docs: { id: string; name: string; sizeBytes: number }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+        if (String(input).includes("/api/documents") && init?.method === "POST") {
+          docs.push({ id: "doc_1", name: "w2.pdf", sizeBytes: 3 });
+          return Response.json(docs[0], { status: 201 });
+        }
+        return Response.json({ documents: docs });
+      }),
+    );
     const host = document.createElement("div");
     document.body.appendChild(host);
     const root = createRoot(host);
     await act(async () => {
       root.render(createElement(App));
     });
-    expect(host.textContent).toContain("Emerald");
-    const docsTab = [...host.querySelectorAll("button")].find((b) => b.textContent === "documents");
+    const input = host.querySelector("[data-testid='upload-input']") as HTMLInputElement;
     await act(async () => {
-      docsTab?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-    const refresh = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Refresh documents"),
-    );
-    await act(async () => {
-      refresh?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      Object.defineProperty(input, "files", {
+        value: [new File([new Uint8Array([1, 2, 3])], "w2.pdf", { type: "application/pdf" })],
+      });
+      input.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await vi.waitFor(() => {
-      expect(host.querySelector("[data-testid='documents-status']")?.textContent).toBe(
-        "documents=0",
+      expect(host.querySelector("[data-testid='documents-list']")?.textContent).toContain("w2.pdf");
+      expect(host.querySelector("[data-testid='documents-status']")?.textContent).toContain(
+        "documents=1",
       );
     });
     root.unmount();
