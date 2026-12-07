@@ -15,10 +15,12 @@ export type ExtractedDocument = RedactedDocument & {
 
 const FORM_TYPES = new Set(["W2", "1099_INT", "1099_DIV", "1099_B", "UNKNOWN"]);
 
-/** CI stand-in: Claude/GPT still go through FrontierProvider. */
+/** CI stand-in: hosted vendors still go through FrontierProvider. */
 export class ScriptedFrontierProvider implements FrontierProvider {
-  readonly provider: ProviderId = "stub";
-  constructor(private readonly bySchema: ReadonlyMap<string, unknown>) {}
+  constructor(
+    private readonly bySchema: ReadonlyMap<string, unknown>,
+    readonly provider: ProviderId = "stub",
+  ) {}
   async structuredOutput(
     request: StructuredOutputRequest,
   ): Promise<StructuredOutputResponse> {
