@@ -15,7 +15,15 @@ export type HealthResponse = {
 };
 
 export type FieldStatus = "pending" | "approved" | "edited";
-export type FieldRow = { id: string; path: string; value: string; status: FieldStatus };
+/** confidence is 0-100 integer percent (not money). source is Vault-local snippet. */
+export type FieldRow = {
+  id: string;
+  path: string;
+  value: string;
+  status: FieldStatus;
+  confidence: number;
+  source: string;
+};
 
 export type VaultDocument = {
   id: string;
@@ -86,6 +94,8 @@ export function createApp(
       path: e.piiType,
       value: e.token,
       status: "pending" as const,
+      confidence: 99,
+      source: `${e.piiType}: ${e.token}`,
     }));
     const doc: VaultDocument = {
       id: `doc_${String(nextId++)}`,

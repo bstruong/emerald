@@ -23,7 +23,7 @@ Open the HTML files in a browser (self-contained CSS, no build step).
 | Mock shows | Shipped today |
 |------------|---------------|
 | Side-by-side Vault original vs frontier redacted text | Documents step shows redacted preview only |
-| Confidence badges + source highlight on fields | Fields list is `path=value [status]` with approve/edit; no confidence/source UI |
+| Confidence badges + source highlight on fields | Shipped: confidence % badge + highlighted source snippet on fields |
 | Return summary table with federal + CA + worksheet rationale | Summary is a single `agi=...; taxable=...; federal=...; ca=...` status string |
 | Dedicated packet step with checklist table | Packet button lives on signoff screen; checklist only in API note text |
 | Packet as its own nav step | Nav is upload / documents / fields / summary / signoff (no packet tab) |

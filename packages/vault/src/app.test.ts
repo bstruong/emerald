@@ -33,9 +33,20 @@ describe("Vault redacted preview", () => {
     expect(body.entryCount).toBeGreaterThan(0);
     expect(JSON.stringify(body)).not.toContain("000-00-0001");
     const listed = (await (await app.request(`/api/documents/${id}/fields`)).json()) as {
-      fields: Array<{ id: string; status: string }>;
+      fields: Array<{
+        id: string;
+        status: string;
+        confidence: number;
+        source: string;
+        path: string;
+      }>;
     };
     expect(listed.fields.every((f) => f.status === "pending")).toBe(true);
+    expect(listed.fields.every((f) => Number.isInteger(f.confidence))).toBe(true);
+    expect(listed.fields.every((f) => f.source.length > 0)).toBe(true);
+    const wages = listed.fields.find((f) => f.path === "wagesCents");
+    expect(wages?.confidence).toBe(97);
+    expect(wages?.source).toMatch(/Wages tips other compensation/i);
     const fieldId = listed.fields[0]!.id;
     expect(
       await (await app.request(`/api/documents/${id}/fields/${fieldId}/approve`, { method: "POST" })).json(),

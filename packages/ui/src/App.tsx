@@ -2,7 +2,14 @@ import { useState } from "react";
 
 type Screen = "upload" | "documents" | "fields" | "summary" | "signoff";
 type VaultDocument = { id: string; name: string; sizeBytes: number };
-type FieldRow = { id: string; path: string; value: string; status: string };
+type FieldRow = {
+  id: string;
+  path: string;
+  value: string;
+  status: string;
+  confidence: number;
+  source: string;
+};
 const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", "signoff"];
 
 export function App() {
@@ -158,7 +165,18 @@ export function App() {
             <ul data-testid="fields-list">
               {fields.map((f) => (
                 <li key={f.id}>
-                  {f.path}={f.value} [{f.status}]
+                  <div>
+                    {f.path}={f.value} [{f.status}]{" "}
+                    <span
+                      className={f.confidence >= 90 ? "badge ok" : "badge warn"}
+                      data-testid={`confidence-${f.id}`}
+                    >
+                      {(f.confidence / 100).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="source hi" data-testid={`source-${f.id}`}>
+                    {f.source}
+                  </div>
                   <button
                     type="button"
                     data-testid={`approve-${f.id}`}

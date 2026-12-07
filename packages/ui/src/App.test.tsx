@@ -56,3 +56,59 @@ describe("App redacted preview", () => {
     root.unmount();
   });
 });
+
+describe("App field confidence", () => {
+  it("renders confidence badge and source highlight", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes("/fields")) {
+          return Response.json({
+            documentId: "doc_1",
+            fields: [
+              {
+                id: "field_1",
+                path: "wagesCents",
+                value: "8500000",
+                status: "pending",
+                confidence: 97,
+                source: "Wages tips other compensation: 85000.00",
+              },
+            ],
+          });
+        }
+        if (url.includes("/api/documents") && init?.method === "POST") {
+          return Response.json({ id: "doc_1", name: "w2.pdf", sizeBytes: 3 }, { status: 201 });
+        }
+        return Response.json({ documents: [{ id: "doc_1", name: "w2.pdf", sizeBytes: 3 }] });
+      }),
+    );
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(createElement(App));
+    });
+    const input = host.querySelector("[data-testid='upload-input']") as HTMLInputElement;
+    await act(async () => {
+      Object.defineProperty(input, "files", {
+        value: [new File([new Uint8Array([1, 2, 3])], "w2.pdf", { type: "application/pdf" })],
+      });
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await vi.waitFor(() => {
+      expect(host.querySelector("[data-testid='documents-list']")).toBeTruthy();
+    });
+    const fieldsNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "fields");
+    await act(async () => {
+      fieldsNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await vi.waitFor(() => {
+      expect(host.querySelector("[data-testid='confidence-field_1']")?.textContent).toBe("0.97");
+      expect(host.querySelector("[data-testid='source-field_1']")?.textContent).toMatch(/Wages/);
+      expect(host.querySelector("[data-testid='source-field_1']")?.className).toContain("hi");
+    });
+    root.unmount();
+  });
+});
