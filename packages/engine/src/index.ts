@@ -1,6 +1,7 @@
 import type { ReturnComputation, ReturnInput } from "@taxprep/contracts";
 import { computeFederalRollup } from "./federal.js";
 import { computeOrdinaryTax } from "./tax.js";
+import { computeQdcgtTax, preferentialIncomeCents } from "./qdcgt.js";
 
 export {
   computeFederalRollup,
@@ -10,20 +11,33 @@ export {
 } from "./federal.js";
 export type { FederalRollup } from "./federal.js";
 export { computeOrdinaryTax, ORDINARY_BRACKETS_2026 } from "./tax.js";
+export {
+  computeQdcgtTax,
+  preferentialIncomeCents,
+  PREFERENTIAL_BRACKETS_2026,
+} from "./qdcgt.js";
 
-/** Full federal computation through ordinary tax (preferential rates later). */
+/** Federal return: QDCGT when preferential income present, else ordinary only. */
 export function computeFederalReturn(input: ReturnInput): ReturnComputation {
   const rollup = computeFederalRollup(input);
-  const ordinary = computeOrdinaryTax({
-    taxableIncomeCents: rollup.taxableIncomeCents,
-    filingStatus: input.filingStatus,
-  });
+  const pref = preferentialIncomeCents(input);
+  const taxed =
+    pref > 0
+      ? computeQdcgtTax({
+          taxableIncomeCents: rollup.taxableIncomeCents,
+          preferentialCents: pref,
+          filingStatus: input.filingStatus,
+        })
+      : computeOrdinaryTax({
+          taxableIncomeCents: rollup.taxableIncomeCents,
+          filingStatus: input.filingStatus,
+        });
   return {
     agiCents: rollup.agiCents,
     taxableIncomeCents: rollup.taxableIncomeCents,
-    federalTaxCents: ordinary.taxCents,
+    federalTaxCents: taxed.taxCents,
     caTaxCents: 0,
-    worksheets: [...rollup.worksheets, ...ordinary.worksheets],
+    worksheets: [...rollup.worksheets, ...taxed.worksheets],
   };
 }
 
