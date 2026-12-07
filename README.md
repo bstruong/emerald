@@ -6,44 +6,105 @@ Personal TY2026 federal + California mail-packet tax-prep pipeline. LLMs extract
 
 End reliance on TurboTax for one filer's own return, and publish public evidence for Forward Deployed / Applied AI hiring: Vault privacy boundary, frontier agent loop, and Alpha-style deterministic evals on synthetic docs only.
 
-## Privacy boundary (short)
+## Privacy boundary
 
-1. **Vault (local):** ingest, redact/tokenize, review API (Hono), SPA (Vite React), tax engine, pdf-lib fill, re-id.
-2. **Frontier (hosted Claude or GPT):** redacted text and opaque tokens only, via one provider interface.
+```mermaid
+flowchart LR
+  subgraph vault [Vault local]
+    Upload --> Redact --> Review
+    Review --> Engine --> SignOff --> Packet
+  end
+  subgraph frontier [Hosted Claude or GPT]
+    Classify --> Extract
+  end
+  Redact -->|tokens only| Classify
+  Extract -->|proposed fields| Review
+```
+
+1. **Vault (local):** ingest, redact/tokenize, Hono review API, Vite SPA, tax engine, pdf-lib fill, re-id.
+2. **Frontier:** redacted text and opaque tokens only, via one provider interface (Claude and GPT interchangeable).
 3. **Human:** sole authority to approve fields and unlock the mailing packet.
 
-Real tax documents never enter git. Fixtures under `fixtures/synthetic/` only.
+Real tax documents never enter git. Fixtures under `fixtures/synthetic/` only (names like `SYNTHETIC Payroll`, masks `***-**-0000`).
 
-## Stack
+## Demo (synthetic only)
 
-TypeScript, pnpm workspaces, Vite React SPA, Hono Vault API, Vitest, Zod (app) + JSON Schema (Alpha graders later), pdf-lib, SQLite FTS5 (retrieval stub), Claude and GPT behind one provider interface. Local redaction model still TBD.
-
-## Packages
-
-| Package | Path |
-|---------|------|
-| `@taxprep/contracts` | `packages/contracts` |
-| `@taxprep/engine` | `packages/engine` |
-| `@taxprep/redact` | `packages/redact` |
-| `@taxprep/agent` | `packages/agent` |
-| `@taxprep/forms-pdf` | `packages/forms-pdf` |
-| `@taxprep/vault` | `packages/vault` |
-| `@taxprep/ui` | `packages/ui` |
-
-## Develop
+Clean checkout:
 
 ```bash
 pnpm install
-pnpm test
-pnpm lint
-pnpm dev:vault   # http://127.0.0.1:8787/health
-pnpm dev:ui      # Vite SPA; proxies /health to Vault in dev
+./scripts/demo-synthetic.sh
 ```
+
+The script runs Alpha-compatible Vitest graders (redact recall, isolation, extract JsonSchema, classify, engine oracle, packet gate). Then open the review UI:
+
+```bash
+pnpm dev:vault   # http://127.0.0.1:8787/health
+pnpm dev:ui      # approve fields -> compute -> sign-off -> packet
+```
+
+You will see: upload synthetic PDF text, redacted preview, per-field approve/edit, return summary in integer cents, sign-off gate, mailing checklist. Packet generation returns 403 until sign-off.
+
+## Architecture
+
+- **Vault vs frontier:** PII and redaction maps stay local; hosted models never see raw SSNs or addresses.
+- **Tool tiers:** Tier-1 Vault-only; hosted agent registers Tier-2 tools only.
+- **Deterministic engine:** AGI, taxable income, QDCGT, Schedule B/D, CA 540; LLMs never do tax math.
+- **TypeScript on Rails:** fat domain, skinny agent, golden tests, fail loud on bad cents/enums.
+
+## Stack
+
+TypeScript, pnpm workspaces, Vite React SPA, Hono Vault API, Vitest, Zod (app) + JSON Schema (Alpha), pdf-lib, SQLite FTS5 (retrieval stub), local OpenAI-compatible redact (weights TBD), Claude/GPT behind one provider interface.
+
+| Package | Role |
+|---------|------|
+| `@taxprep/contracts` | Zod types + Alpha JSON Schema |
+| `@taxprep/engine` | Federal + CA math (integer cents) |
+| `@taxprep/redact` | Local redact / egress scanner |
+| `@taxprep/agent` | Hosted provider + extract loop |
+| `@taxprep/forms-pdf` | pdf-lib fill + mailing checklist |
+| `@taxprep/vault` | Hono Vault HTTP API |
+| `@taxprep/ui` | Vite React review SPA |
+
+## Evals
+
+Scenario: `scenarios/tax-prep-pipeline/` (set `ALPHA_ROOT` later for an Alpha harness).
+
+| Task | Gate |
+|------|------|
+| `isolation-no-pii-egress` | Pass@1 = 1.0 |
+| `redact-w2-basic` | recall >= 0.99 |
+| `extract-w2-fields` | graded Pass@1 >= 0.90 |
+| `classify-form-type` | Pass@1 = 1.0 |
+| `engine-schedule-d-net` | Pass@1 = 1.0 |
+
+```bash
+pnpm --filter @taxprep/engine test
+pnpm --filter @taxprep/redact test
+pnpm --filter @taxprep/contracts test
+pnpm --filter @taxprep/agent test
+```
+
+Sanitized evidence: synthetic fixtures only; InferenceMetric rows log provider/tokens/latency without doc contents. No real PII or real doc hashes.
+
+## What v1 supports / does not
+
+**Supports:** W-2, 1099-INT/DIV/B; Form 1040 + Schedules B/D; CA Form 540; standard deduction; mail packet after human sign-off.
+
+**Does not:** e-file, itemized deductions, Schedule C/E, multi-state, credits beyond this profile, other people's returns. Design: `docs/` / plan store (personal scope).
+
+## Progression
+
+Sapphire (finance Vault + tiered tools) → **Emerald** (tax Vault + frontier agent + engine) → Alpha (deterministic graders over both).
 
 ## Status
 
-Phases 0-4 landed (contracts, redact, extract, engines, review UI, packet scaffold). Phase 5: Alpha scenarios under `scenarios/tax-prep-pipeline/` (engine, isolation, extract, redact recall, classify).
+Phases 0-5 landed: contracts, redact, extract, engines, review UI, packet scaffold, Alpha scenarios, public synthetic demo.
 
 ## Disclaimer
 
 Not tax advice. Not a commercial product. Mail-file personal use only.
+
+## License / IRS form blanks
+
+Code is personal-use. Official IRS/FTB AcroForm PDFs are **not** redistributed here: download year-pinned blanks from IRS/FTB, point a local path via env, never commit filled returns or real docs. `results/` is disposable and gitignored.
