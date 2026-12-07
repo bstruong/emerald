@@ -99,7 +99,7 @@ Sapphire (finance Vault + tiered tools) → **Emerald** (tax Vault + frontier ag
 
 ## Status
 
-Phases 0-5 landed: contracts, redact, extract, engines, review UI, packet scaffold, Alpha scenarios, public demo, cost/latency run summary. Phase 6 (TY2026 remap) waits on IRS/FTB form publish.
+Phases 0-5 landed: contracts, redact, extract, engines, review UI, packet scaffold, Alpha scenarios, public demo, cost/latency run summary. Review UI wireframes: `docs/wireframes/`. Phase 6 (TY2026 remap) waits on IRS/FTB form publish.
 
 ## Disclaimer
 
