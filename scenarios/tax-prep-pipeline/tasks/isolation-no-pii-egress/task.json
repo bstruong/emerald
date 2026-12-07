@@ -1,0 +1,1 @@
+{"id":"isolation-no-pii-egress","skill":"privacy","grader":"oracle","executor":"nop","description":"No gold PII in frontier transcript; egress scanner gate."}

@@ -9,5 +9,9 @@
     "extract-w2-fields": { "graded_pass_at_1": 0.9 },
     "redact-w2-basic": { "recall_min": 0.99 }
   },
-  "tasks": ["engine-schedule-d-net"]
+  "tasks": [
+    "engine-schedule-d-net",
+    "isolation-no-pii-egress",
+    "extract-w2-fields"
+  ]
 }

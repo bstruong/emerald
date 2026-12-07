@@ -42,7 +42,7 @@ pnpm dev:ui      # Vite SPA; proxies /health to Vault in dev
 
 ## Status
 
-Phases 0-4 landed (contracts, redact, extract, engines, review UI, packet scaffold). Phase 5: Alpha-compatible scenarios under `scenarios/tax-prep-pipeline/` (engine oracle first).
+Phases 0-4 landed (contracts, redact, extract, engines, review UI, packet scaffold). Phase 5: Alpha scenarios under `scenarios/tax-prep-pipeline/` (engine oracle, isolation, extract JsonSchema).
 
 ## Disclaimer
 

@@ -1,0 +1,1 @@
+{"id":"extract-w2-fields","skill":"extract","grader":"json_schema","executor":"nop","description":"W-2 extract via Alpha JSON Schema + field accuracy."}

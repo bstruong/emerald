@@ -1,0 +1,1 @@
+{"frontierPayload":"Classify:\nEmployer [PAYER_1] Employee [PERSON_1] SSN [SSN_1] EIN [EIN_1] Address [ADDR_1] wages 8500000","forbiddenPlaintext":["000-00-0001","00-0000001","Alex Synthetic","SYNTHETIC Payroll Inc","100 Fake Street, Springfield CA 99999"],"leakPayload":"Employee Alex Synthetic SSN 000-00-0001"}
