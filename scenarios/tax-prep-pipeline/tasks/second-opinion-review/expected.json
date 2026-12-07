@@ -1,0 +1,10 @@
+{
+  "fieldName": "wagesLine1a",
+  "kind": "empty_required",
+  "message": "seeded empty wages vs W2 box 1",
+  "seedChunkIndex": 0,
+  "providersRaising": ["anthropic", "xai"],
+  "providersSilent": ["google"],
+  "uncitedDropped": 1,
+  "approved": false
+}

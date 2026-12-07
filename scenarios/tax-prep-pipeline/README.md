@@ -12,6 +12,7 @@ Deterministic graders only. Hosted models are never asked whether an answer is c
 | `redact-w2-basic` | recall >= 0.99 |
 | `classify-form-type` | gate Pass@1 = 1.0 |
 | `packet-blank-field-gate` | gate Pass@1 = 1.0 |
+| `second-opinion-review` | gate Pass@1 = 1.0 |
 
 ## Run graded tasks locally
 

@@ -54,15 +54,15 @@ You will see: upload synthetic PDF text, redacted preview, per-field approve/edi
 
 ## Stack
 
-TypeScript, pnpm workspaces, Vite React SPA, Hono Vault API, Vitest, Zod (app) + JSON Schema (Alpha), pdf-lib, SQLite FTS5 (retrieval stub), local OpenAI-compatible redact (weights TBD), Claude/GPT behind one provider interface.
+TypeScript, pnpm workspaces, Vite React SPA, Hono Vault API, Vitest, Zod (app) + JSON Schema (Alpha), pdf-lib, SQLite FTS5 (retrieval stub), local OpenAI-compatible redact (weights TBD), Claude/GPT/Gemini/Grok behind one provider interface (fake adapters in CI).
 
 | Package | Role |
 |---------|------|
 | `@taxprep/contracts` | Zod types + Alpha JSON Schema |
 | `@taxprep/engine` | Federal + CA math (integer cents) |
 | `@taxprep/redact` | Local redact / egress scanner |
-| `@taxprep/agent` | Hosted provider + extract loop |
-| `@taxprep/forms-pdf` | pdf-lib fill + mailing checklist |
+| `@taxprep/agent` | Hosted providers + extract + second-opinion review |
+| `@taxprep/forms-pdf` | pdf-lib fill + completeness gate + mailing checklist |
 | `@taxprep/vault` | Hono Vault HTTP API |
 | `@taxprep/ui` | Vite React review SPA |
 
@@ -78,12 +78,16 @@ Scenario: `scenarios/tax-prep-pipeline/` (set `ALPHA_ROOT` later for an Alpha ha
 | `classify-form-type` | Pass@1 = 1.0 |
 | `engine-schedule-d-net` | Pass@1 = 1.0 |
 | `packet-blank-field-gate` | Pass@1 = 1.0 |
+| `second-opinion-review` | Pass@1 = 1.0 |
+
+Completeness gate: required-field manifests + PDF blank-field read-back block the packet. Second-opinion review is advisory only (Zod flags need FTS5 citations; agreement never auto-approves; Brian acks flags on sign-off).
 
 ```bash
 pnpm --filter @taxprep/engine test
 pnpm --filter @taxprep/redact test
 pnpm --filter @taxprep/contracts test
 pnpm --filter @taxprep/agent test
+pnpm --filter @taxprep/forms-pdf test
 ```
 
 Sanitized evidence: `writeRunArtifacts(resultsDir, store.list())` writes gitignored `results/metrics.jsonl` + `run-summary.json` (tokens/latency/cost only). Sample table from `fixtures/synthetic/run-summary.sample.json`: stub demo 2 calls, 13/5 tokens, 4 ms, 0 µUSD. No real PII or doc hashes.

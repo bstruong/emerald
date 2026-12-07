@@ -9,7 +9,8 @@
     "extract-w2-fields": { "graded_pass_at_1": 0.9 },
     "redact-w2-basic": { "recall_min": 0.99 },
     "classify-form-type": { "gate_pass_at_1": 1.0 },
-    "packet-blank-field-gate": { "gate_pass_at_1": 1.0 }
+    "packet-blank-field-gate": { "gate_pass_at_1": 1.0 },
+    "second-opinion-review": { "gate_pass_at_1": 1.0 }
   },
   "tasks": [
     "engine-schedule-d-net",
@@ -17,6 +18,7 @@
     "extract-w2-fields",
     "redact-w2-basic",
     "classify-form-type",
-    "packet-blank-field-gate"
+    "packet-blank-field-gate",
+    "second-opinion-review"
   ]
 }
