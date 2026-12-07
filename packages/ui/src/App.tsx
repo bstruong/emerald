@@ -10,6 +10,24 @@ type FieldRow = {
   confidence: number;
   source: string;
 };
+type WorksheetLine = { id: string; label: string; cents: number };
+type ReturnSummary = {
+  agiCents: number;
+  taxableIncomeCents: number;
+  federalTaxCents: number;
+  caTaxCents: number;
+  worksheets: WorksheetLine[];
+};
+const SUMMARY_LINES: ReadonlyArray<{
+  key: keyof Omit<ReturnSummary, "worksheets">;
+  label: string;
+  how: string;
+}> = [
+  { key: "agiCents", label: "Federal AGI", how: "W-2 wages + INT + DIV + Schedule D net" },
+  { key: "taxableIncomeCents", label: "Taxable income", how: "AGI - standard deduction (cents)" },
+  { key: "federalTaxCents", label: "Federal tax", how: "Ordinary brackets + QDCGT worksheet" },
+  { key: "caTaxCents", label: "CA Form 540 tax", how: "CA taxable income + mental health tax" },
+];
 const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", "signoff"];
 
 export function App() {
@@ -19,7 +37,7 @@ export function App() {
   const [fields, setFields] = useState<FieldRow[]>([]);
   const [vaultOriginal, setVaultOriginal] = useState("");
   const [frontierPreview, setFrontierPreview] = useState("");
-  const [summary, setSummary] = useState("");
+  const [summary, setSummary] = useState<ReturnSummary | null>(null);
   const [signedOff, setSignedOff] = useState(false);
   const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
@@ -118,16 +136,12 @@ export function App() {
                 void fetch("/api/return")
                   .then(async (res) => {
                     if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-                    const body = (await res.json()) as {
-                      agiCents: number;
-                      taxableIncomeCents: number;
-                      federalTaxCents: number;
-                      caTaxCents: number;
-                    };
-                    setSummary(
-                      `agi=${body.agiCents}; taxable=${body.taxableIncomeCents}; federal=${body.federalTaxCents}; ca=${body.caTaxCents}`,
-                    );
-                    setNote("summary loaded");
+                    const body = (await res.json()) as ReturnSummary;
+                    if (!Array.isArray(body.worksheets)) {
+                      throw new Error("return summary missing worksheets");
+                    }
+                    setSummary(body);
+                    setNote("summary loaded from @taxprep/engine");
                   })
                   .catch((err: unknown) =>
                     setNote(`Summary failed: ${err instanceof Error ? err.message : String(err)}`),
@@ -219,7 +233,37 @@ export function App() {
           </>
         ) : screen === "summary" ? (
           <>
-            <pre data-testid="return-summary">{summary}</pre>
+            <p className="lbl">Deterministic TypeScript engine. LLMs never do this math.</p>
+            <table data-testid="return-summary" className="summary-table">
+              <thead>
+                <tr>
+                  <th>Line</th>
+                  <th>Cents</th>
+                  <th>How</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SUMMARY_LINES.map((line) => (
+                  <tr key={line.key}>
+                    <td>{line.label}</td>
+                    <td className="money" data-testid={`summary-${line.key}`}>
+                      {summary ? String(summary[line.key]) : "n/a"}
+                    </td>
+                    <td>{line.how}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <details data-testid="worksheet-details">
+              <summary>Worksheet lines (@taxprep/engine)</summary>
+              <ul>
+                {(summary?.worksheets ?? []).map((w) => (
+                  <li key={w.id}>
+                    {w.label}: <span className="money">{w.cents}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
             <div className="status" data-testid="summary-status">{note}</div>
           </>
         ) : screen === "signoff" ? (

@@ -136,3 +136,23 @@ button:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.summary-table th,
+.summary-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.4rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
