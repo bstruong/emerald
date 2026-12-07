@@ -27,5 +27,8 @@ export function createApp(): Hono {
     return c.json(body);
   });
 
+  /** Phase 4 smoke: empty list until upload lands. */
+  app.get("/api/documents", (c) => c.json({ documents: [] as const }));
+
   return app;
 }

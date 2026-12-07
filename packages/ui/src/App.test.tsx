@@ -9,51 +9,30 @@ afterEach(() => {
 });
 
 describe("App", () => {
-  it("renders brand shell", async () => {
+  it("renders review shell and empty documents", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ documents: [] })));
     const host = document.createElement("div");
     document.body.appendChild(host);
     const root = createRoot(host);
-
     await act(async () => {
       root.render(createElement(App));
     });
-
     expect(host.textContent).toContain("Emerald");
-    root.unmount();
-  });
-
-  it("shows Vault health response", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        Response.json({
-          ok: true,
-          service: "vault",
-          taxYearTarget: 2026,
-        }),
-      ),
+    const docsTab = [...host.querySelectorAll("button")].find((b) => b.textContent === "documents");
+    await act(async () => {
+      docsTab?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    const refresh = [...host.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Refresh documents"),
     );
-
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
-
     await act(async () => {
-      root.render(createElement(App));
+      refresh?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
-
-    const button = host.querySelector("button");
-    expect(button).toBeTruthy();
-
-    await act(async () => {
-      button?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-
     await vi.waitFor(() => {
-      const status = host.querySelector("[data-testid='health-status']");
-      expect(status?.textContent).toContain("service=vault");
+      expect(host.querySelector("[data-testid='documents-status']")?.textContent).toBe(
+        "documents=0",
+      );
     });
-
     root.unmount();
   });
 });

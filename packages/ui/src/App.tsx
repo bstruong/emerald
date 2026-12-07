@@ -1,29 +1,22 @@
 import { useState } from "react";
 
-type HealthResponse = {
-  ok: boolean;
-  service: string;
-  taxYearTarget: number;
-};
+type Screen = "upload" | "documents" | "fields" | "summary" | "signoff";
+const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", "signoff"];
 
 export function App() {
-  const [status, setStatus] = useState<string>("Vault not checked yet.");
+  const [screen, setScreen] = useState<Screen>("upload");
+  const [docsNote, setDocsNote] = useState("Documents not loaded.");
   const [busy, setBusy] = useState(false);
 
-  async function checkHealth() {
+  async function loadDocuments() {
     setBusy(true);
     try {
-      const res = await fetch("/health");
-      if (!res.ok) {
-        throw new Error(`HTTP ${String(res.status)}`);
-      }
-      const body = (await res.json()) as HealthResponse;
-      setStatus(
-        `ok=${String(body.ok)} service=${body.service} taxYear=${String(body.taxYearTarget)}`,
-      );
+      const res = await fetch("/api/documents");
+      if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+      const body = (await res.json()) as { documents: unknown[] };
+      setDocsNote(`documents=${String(body.documents.length)}`);
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      setStatus(`Vault health failed: ${message}`);
+      setDocsNote(`Documents failed: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setBusy(false);
     }
@@ -32,18 +25,26 @@ export function App() {
   return (
     <main>
       <h1>Emerald</h1>
-      <p>
-        Personal tax-prep Vault review shell. Phase 0: call the local Hono health
-        route before upload, redact, and field approval land.
-      </p>
-      <div className="panel">
-        <button type="button" onClick={() => void checkHealth()} disabled={busy}>
-          {busy ? "Checking…" : "Check Vault health"}
-        </button>
-        <div className="status" data-testid="health-status">
-          {status}
-        </div>
-      </div>
+      <p>Vault review shell. Default deny until you approve each field.</p>
+      <nav aria-label="Review steps">
+        {SCREENS.map((id) => (
+          <button key={id} type="button" onClick={() => setScreen(id)}>
+            {id}
+          </button>
+        ))}
+      </nav>
+      <section className="panel">
+        {screen === "documents" ? (
+          <>
+            <button type="button" onClick={() => void loadDocuments()} disabled={busy}>
+              {busy ? "Loading…" : "Refresh documents"}
+            </button>
+            <div className="status" data-testid="documents-status">{docsNote}</div>
+          </>
+        ) : (
+          <p data-testid="empty-screen">{screen} screen: empty shell.</p>
+        )}
+      </section>
     </main>
   );
 }
