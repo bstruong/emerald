@@ -111,3 +111,10 @@ export type {
   RedactedDocument,
   ExtractedDocument,
 } from "./extract-loop.js";
+
+export {
+  citationIsValid, filterCitedFlags, ReviewFlagSchema, ReviewFlagsPayloadSchema, reviewWithProvider,
+} from "./review.js";
+export type {
+  ProviderReviewResult, ReviewFieldRow, ReviewFlag, ReviewFlagKind, ReviewReturnSummary,
+} from "./review.js";
