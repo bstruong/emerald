@@ -11,6 +11,7 @@ export function App() {
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
   const [fields, setFields] = useState<FieldRow[]>([]);
   const [preview, setPreview] = useState("");
+  const [summary, setSummary] = useState("");
   const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
 
@@ -98,6 +99,27 @@ export function App() {
             onClick={() => {
               setScreen(id);
               if (id === "fields" && activeDocId) void loadFields(activeDocId);
+              if (id === "summary") {
+                setBusy(true);
+                void fetch("/api/return")
+                  .then(async (res) => {
+                    if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+                    const body = (await res.json()) as {
+                      agiCents: number;
+                      taxableIncomeCents: number;
+                      federalTaxCents: number;
+                      caTaxCents: number;
+                    };
+                    setSummary(
+                      `agi=${body.agiCents}; taxable=${body.taxableIncomeCents}; federal=${body.federalTaxCents}; ca=${body.caTaxCents}`,
+                    );
+                    setNote("summary loaded");
+                  })
+                  .catch((err: unknown) =>
+                    setNote(`Summary failed: ${err instanceof Error ? err.message : String(err)}`),
+                  )
+                  .finally(() => setBusy(false));
+              }
             }}
           >
             {id}
@@ -156,6 +178,11 @@ export function App() {
               ))}
             </ul>
             <div className="status" data-testid="fields-status">{note}</div>
+          </>
+        ) : screen === "summary" ? (
+          <>
+            <pre data-testid="return-summary">{summary}</pre>
+            <div className="status" data-testid="summary-status">{note}</div>
           </>
         ) : (
           <p data-testid="empty-screen">{screen} screen: empty shell.</p>

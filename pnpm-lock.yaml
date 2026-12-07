@@ -123,6 +123,12 @@ importers:
       '@hono/node-server':
         specifier: ^1.19.6
         version: 1.19.19(hono@4.13.23)
+      '@taxprep/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@taxprep/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@taxprep/redact':
         specifier: workspace:*
         version: link:../redact

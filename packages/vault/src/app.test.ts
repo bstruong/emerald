@@ -49,5 +49,21 @@ describe("Vault redacted preview", () => {
         })
       ).json(),
     ).toMatchObject({ status: "edited", value: "[TOKEN_EDIT]" });
+    const all = (await (await app.request(`/api/documents/${id}/fields`)).json()) as {
+      fields: Array<{ id: string; status: string }>;
+    };
+    for (const f of all.fields) {
+      if (f.status === "pending") {
+        await app.request(`/api/documents/${id}/fields/${f.id}/approve`, { method: "POST" });
+      }
+    }
+    const computation = (await (await app.request("/api/return")).json()) as {
+      agiCents: number;
+      federalTaxCents: number;
+      caTaxCents: number;
+    };
+    expect(computation.agiCents).toBe(8_500_000);
+    expect(computation.federalTaxCents).toBeGreaterThan(0);
+    expect(computation.caTaxCents).toBeGreaterThan(0);
   });
 });
