@@ -1,7 +1,11 @@
 import { useState } from "react";
 
-type Screen = "upload" | "documents" | "fields" | "summary" | "signoff";
+type Screen = "upload" | "documents" | "fields" | "summary" | "signoff" | "packet";
 type VaultDocument = { id: string; name: string; sizeBytes: number };
+type PacketPreview = {
+  checklist: Array<{ formId: string; purpose: string; mailTo: string; copiesToKeep: number }>;
+  forms: Array<{ formId: string; byteLength: number }>;
+};
 type FieldRow = {
   id: string;
   path: string;
@@ -28,7 +32,7 @@ const SUMMARY_LINES: ReadonlyArray<{
   { key: "federalTaxCents", label: "Federal tax", how: "Ordinary brackets + QDCGT worksheet" },
   { key: "caTaxCents", label: "CA Form 540 tax", how: "CA taxable income + mental health tax" },
 ];
-const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", "signoff"];
+const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", "signoff", "packet"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("upload");
@@ -39,8 +43,25 @@ export function App() {
   const [frontierPreview, setFrontierPreview] = useState("");
   const [summary, setSummary] = useState<ReturnSummary | null>(null);
   const [signedOff, setSignedOff] = useState(false);
+  const [packet, setPacket] = useState<PacketPreview | null>(null);
   const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
+
+  async function generatePacket() {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/packet", { method: "POST" });
+      if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+      const body = (await res.json()) as PacketPreview & { ok?: boolean };
+      setPacket({ checklist: body.checklist, forms: body.forms });
+      setNote(`packet forms=${body.forms.map((f) => f.formId).join(",")}`);
+    } catch (err) {
+      setPacket(null);
+      setNote(`Packet failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function loadDocuments() {
     const res = await fetch("/api/documents");
@@ -289,32 +310,41 @@ export function App() {
             >
               {signedOff ? "Signed off" : "Sign off return"}
             </button>
+            <div className="status" data-testid="signoff-status">{note}</div>
+          </>
+        ) : screen === "packet" ? (
+          <>
+            <p className="lbl">PDF packet preview. Locked until sign-off (HTTP 403).</p>
             <button
               type="button"
               data-testid="packet-button"
               disabled={busy}
-              onClick={() => {
-                setBusy(true);
-                void fetch("/api/packet", { method: "POST" })
-                  .then(async (res) => {
-                    if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-                    const body = (await res.json()) as {
-                      checklist: Array<{ formId: string }>;
-                      forms: Array<{ formId: string }>;
-                    };
-                    setNote(
-                      `packet forms=${body.forms.map((f) => f.formId).join(",")}; checklist=${String(body.checklist.length)}`,
-                    );
-                  })
-                  .catch((err: unknown) =>
-                    setNote(`Packet failed: ${err instanceof Error ? err.message : String(err)}`),
-                  )
-                  .finally(() => setBusy(false));
-              }}
+              onClick={() => void generatePacket()}
             >
               Generate packet
             </button>
-            <div className="status" data-testid="signoff-status">{note}</div>
+            <table data-testid="packet-checklist" className="summary-table">
+              <thead>
+                <tr>
+                  <th>Form</th>
+                  <th>Mail to</th>
+                  <th>Stub size</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(packet?.checklist ?? []).map((item) => {
+                  const form = packet?.forms.find((f) => f.formId === item.formId);
+                  return (
+                    <tr key={item.formId}>
+                      <td>{item.formId}</td>
+                      <td>{item.mailTo}</td>
+                      <td className="money">{form ? `${String(form.byteLength)} B` : "n/a"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div className="status" data-testid="packet-status">{note}</div>
           </>
         ) : (
           <p data-testid="empty-screen">{screen} screen: empty shell.</p>

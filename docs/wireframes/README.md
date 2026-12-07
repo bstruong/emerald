@@ -18,15 +18,12 @@ Synthetic data only (`SYNTHETIC Payroll`, `[SSN_1]`, fake Springfield address).
 
 Open the HTML files in a browser (self-contained CSS, no build step).
 
-## Gaps vs shipped Phase 4 UI (`packages/ui`)
+## Gaps vs shipped UI (`packages/ui`)
 
-| Mock shows | Shipped today |
-|------------|---------------|
-| Side-by-side Vault original vs frontier redacted text | Shipped: documents step shows Vault original + frontier redacted |
-| Confidence badges + source highlight on fields | Shipped: confidence % badge + highlighted source snippet on fields |
-| Return summary table with federal + CA + worksheet rationale | Shipped: labelled federal + CA cents table + engine worksheet details |
-| Dedicated packet step with checklist table | Packet button lives on signoff screen; checklist only in API note text |
-| Packet as its own nav step | Nav is upload / documents / fields / summary / signoff (no packet tab) |
-| Styled dense review tables | Minimal shell styling; functional smoke UI |
+Closed: confidence/source, Vault vs frontier preview, labelled federal+CA summary, packet nav + checklist.
 
-Mocks are the design target for a later UX polish pass; they are not the running SPA.
+| Remaining | Notes |
+|-----------|-------|
+| Dense review-table polish | Structural screens shipped; visual density still lighter than hi-fi mocks |
+
+Mocks remain the hiring-visible design reference; the SPA is the running Vault review path.
