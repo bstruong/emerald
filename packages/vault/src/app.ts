@@ -29,7 +29,7 @@ export type VaultDocument = {
   id: string;
   name: string;
   sizeBytes: number;
-  /** Vault-local only; never returned on list/preview JSON. */
+  /** Vault-local only; never returned on list JSON. Preview may expose as vaultOriginalText to SPA. */
   rawText: string;
   fields: FieldRow[];
 };
@@ -114,6 +114,9 @@ export function createApp(
     return c.json({
       id: doc.id,
       name: doc.name,
+      vaultOriginalText: doc.rawText,
+      frontierRedactedText: result.redactedText,
+      /** @deprecated alias of frontierRedactedText for older clients */
       redactedText: result.redactedText,
       entryCount: result.entries.length,
     });

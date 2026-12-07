@@ -19,7 +19,8 @@ describe("App redacted preview", () => {
           return Response.json({
             id: "doc_1",
             name: "w2.pdf",
-            redactedText: "Employee [PERSON_1] SSN [SSN_1]",
+            vaultOriginalText: "Employee Alex Synthetic SSN 000-00-0001",
+            frontierRedactedText: "Employee [PERSON_1] SSN [SSN_1]",
             entryCount: 2,
           });
         }
@@ -51,7 +52,9 @@ describe("App redacted preview", () => {
       open?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     await vi.waitFor(() => {
+      expect(host.querySelector("[data-testid='vault-original']")?.textContent).toContain("000-00-0001");
       expect(host.querySelector("[data-testid='redacted-preview']")?.textContent).toContain("[SSN_1]");
+      expect(host.querySelector("[data-testid='redacted-preview']")?.textContent).not.toContain("000-00-0001");
     });
     root.unmount();
   });

@@ -22,7 +22,7 @@ Open the HTML files in a browser (self-contained CSS, no build step).
 
 | Mock shows | Shipped today |
 |------------|---------------|
-| Side-by-side Vault original vs frontier redacted text | Documents step shows redacted preview only |
+| Side-by-side Vault original vs frontier redacted text | Shipped: documents step shows Vault original + frontier redacted |
 | Confidence badges + source highlight on fields | Shipped: confidence % badge + highlighted source snippet on fields |
 | Return summary table with federal + CA + worksheet rationale | Summary is a single `agi=...; taxable=...; federal=...; ca=...` status string |
 | Dedicated packet step with checklist table | Packet button lives on signoff screen; checklist only in API note text |
