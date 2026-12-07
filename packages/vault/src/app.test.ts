@@ -25,13 +25,16 @@ describe("Vault redacted preview", () => {
     const preview = await app.request(`/api/documents/${id}/preview`);
     expect(preview.status).toBe(200);
     const body = (await preview.json()) as {
-      redactedText: string;
+      vaultOriginalText: string;
+      frontierRedactedText: string;
       entryCount: number;
     };
-    expect(body.redactedText).toContain("[SSN_1]");
-    expect(body.redactedText).not.toMatch(/\b000-00-0001\b/);
+    expect(body.vaultOriginalText).toMatch(/\b000-00-0001\b/);
+    expect(body.frontierRedactedText).toContain("[SSN_1]");
+    expect(body.frontierRedactedText).not.toMatch(/\b000-00-0001\b/);
     expect(body.entryCount).toBeGreaterThan(0);
-    expect(JSON.stringify(body)).not.toContain("000-00-0001");
+    const listedMeta = JSON.stringify(await (await app.request("/api/documents")).json());
+    expect(listedMeta).not.toContain("000-00-0001");
     const listed = (await (await app.request(`/api/documents/${id}/fields`)).json()) as {
       fields: Array<{
         id: string;

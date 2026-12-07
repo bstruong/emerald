@@ -17,7 +17,8 @@ export function App() {
   const [documents, setDocuments] = useState<VaultDocument[]>([]);
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
   const [fields, setFields] = useState<FieldRow[]>([]);
-  const [preview, setPreview] = useState("");
+  const [vaultOriginal, setVaultOriginal] = useState("");
+  const [frontierPreview, setFrontierPreview] = useState("");
   const [summary, setSummary] = useState("");
   const [signedOff, setSignedOff] = useState(false);
   const [note, setNote] = useState("Ready.");
@@ -57,8 +58,13 @@ export function App() {
       setActiveDocId(id);
       const res = await fetch(`/api/documents/${id}/preview`);
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-      const body = (await res.json()) as { redactedText: string; entryCount: number };
-      setPreview(body.redactedText);
+      const body = (await res.json()) as {
+        vaultOriginalText: string;
+        frontierRedactedText: string;
+        entryCount: number;
+      };
+      setVaultOriginal(body.vaultOriginalText);
+      setFrontierPreview(body.frontierRedactedText);
       setNote(`preview=${id}; entries=${String(body.entryCount)}`);
     } catch (err) {
       setNote(`Preview failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -157,7 +163,20 @@ export function App() {
                 </li>
               ))}
             </ul>
-            <pre data-testid="redacted-preview">{preview}</pre>
+            <div className="preview-grid">
+              <div>
+                <p className="lbl vault">Vault original (local)</p>
+                <pre data-testid="vault-original" className="box vault">
+                  {vaultOriginal}
+                </pre>
+              </div>
+              <div>
+                <p className="lbl frontier">Frontier redacted</p>
+                <pre data-testid="redacted-preview" className="box frontier">
+                  {frontierPreview}
+                </pre>
+              </div>
+            </div>
             <div className="status" data-testid="documents-status">{note}</div>
           </>
         ) : screen === "fields" ? (
