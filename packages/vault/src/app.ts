@@ -59,10 +59,20 @@ function assertAllFieldsReviewed(store: VaultDocument[]): void {
   }
 }
 
+/** Aggregated second-opinion flag (advisory; never auto-approves). */
+export type ReviewFlagGroup = {
+  fieldName: string; kind: string; message: string; citation: string;
+  citationBody: string; providers: string[]; disagreement: boolean;
+};
+export function flagAckKey(f: Pick<ReviewFlagGroup, "fieldName" | "kind" | "citation">): string {
+  return `${f.fieldName}|${f.kind}|${f.citation}`;
+}
+
 export function createApp(
   store: VaultDocument[] = [],
   redactor: Redactor = new PipelineRedactor(new StubRedactor()),
   packetValues: Record<string, string> = COMPLETE_PACKET_VALUES,
+  reviewFlags: ReviewFlagGroup[] = [],
 ): Hono {
   const app = new Hono();
   let nextId = 1;
@@ -153,8 +163,21 @@ export function createApp(
 
   app.get("/api/signoff", (c) => c.json({ signedOff }));
 
+  app.get("/api/review-flags", (c) =>
+    c.json({ groups: reviewFlags, approved: false as const }),
+  );
+
   app.post("/api/signoff", async (c) => {
     assertAllFieldsReviewed(store);
+    const body = (await c.req.json().catch(() => ({}))) as { acknowledgedKeys?: string[] };
+    const acked = new Set(body.acknowledgedKeys ?? []);
+    const unacked = reviewFlags.filter((f) => !acked.has(flagAckKey(f)));
+    if (unacked.length > 0) {
+      return c.json({
+        signedOff: false, error: "review flags require acknowledgement",
+        reviewFlags, unackedKeys: unacked.map(flagAckKey),
+      }, 409);
+    }
     let preview;
     try {
       preview = await buildPacket({ signedOff: true, values: packetValues });
@@ -170,7 +193,11 @@ export function createApp(
     }
     computeApprovedReturn(store);
     signedOff = true;
-    return c.json({ signedOff: true, blankFieldReports: preview.blankFieldReports });
+    return c.json({
+      signedOff: true,
+      blankFieldReports: preview.blankFieldReports,
+      reviewFlags,
+    });
   });
 
   app.post("/api/packet", async (c) => {

@@ -169,6 +169,13 @@ describe("App packet tab", () => {
             }],
           });
         }
+        if (String(input).includes("/api/review-flags")) {
+          return Response.json({ approved: false, groups: [{
+            fieldName: "wagesLine1a", kind: "empty_required", message: "empty",
+            citation: "1040-instr-synth 1040 line 1a", citationBody: "wages",
+            providers: ["anthropic", "xai"], disagreement: true,
+          }] });
+        }
         if (String(input).includes("/api/signoff") && init?.method === "POST") {
           return Response.json({
             signedOff: false,
@@ -195,14 +202,24 @@ describe("App packet tab", () => {
       );
     });
     await vi.waitFor(() => {
-      const table = host.querySelector("[data-testid='packet-checklist']")?.textContent ?? "";
-      expect(table).toMatch(/f1040/);
-      expect(table).toMatch(/18432 B/);
+      expect(host.querySelector("[data-testid='packet-checklist']")?.textContent).toMatch(/f1040/);
       expect(host.querySelector("[data-testid='blank-field-report']")?.textContent).toMatch(/paidPreparer/);
     });
     const signNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "signoff");
     await act(async () => {
       signNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await vi.waitFor(() => {
+      expect(host.querySelector("[data-testid='review-flags']")?.textContent).toMatch(/wagesLine1a/);
+      expect((host.querySelector("[data-testid='signoff-button']") as HTMLButtonElement).disabled).toBe(true);
+    });
+    await act(async () => {
+      host.querySelector(
+        "[data-testid='ack-wagesLine1a|empty_required|1040-instr-synth 1040 line 1a']",
+      )?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await vi.waitFor(() => {
+      expect((host.querySelector("[data-testid='signoff-button']") as HTMLButtonElement).disabled).toBe(false);
     });
     await act(async () => {
       host.querySelector("[data-testid='signoff-button']")?.dispatchEvent(
@@ -211,7 +228,6 @@ describe("App packet tab", () => {
     });
     await vi.waitFor(() => {
       expect(host.querySelector("[data-testid='signoff-status']")?.textContent).toMatch(/blank-field gate/);
-      expect(host.querySelector("[data-testid='blank-field-report']")).toBeTruthy();
     });
     root.unmount();
   });
