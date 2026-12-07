@@ -115,3 +115,40 @@ describe("App field confidence", () => {
     root.unmount();
   });
 });
+
+describe("App return summary", () => {
+  it("renders federal and CA cents with deterministic how labels", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo) => {
+        if (String(input).includes("/api/return")) {
+          return Response.json({
+            agiCents: 8_500_000,
+            taxableIncomeCents: 7_123_450,
+            federalTaxCents: 845_120,
+            caTaxCents: 312_400,
+            worksheets: [{ id: "agi", label: "Federal AGI", cents: 8_500_000 }],
+          });
+        }
+        return Response.json({ documents: [] });
+      }),
+    );
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(createElement(App));
+    });
+    const summaryNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "summary");
+    await act(async () => {
+      summaryNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await vi.waitFor(() => {
+      expect(host.querySelector("[data-testid='summary-agiCents']")?.textContent).toBe("8500000");
+      expect(host.querySelector("[data-testid='summary-caTaxCents']")?.textContent).toBe("312400");
+      expect(host.querySelector("[data-testid='return-summary']")?.textContent).toMatch(/QDCGT/);
+      expect(host.querySelector("[data-testid='worksheet-details']")?.textContent).toMatch(/Federal AGI/);
+    });
+    root.unmount();
+  });
+});
