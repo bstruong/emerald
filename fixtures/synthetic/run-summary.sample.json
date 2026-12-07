@@ -1,0 +1,1 @@
+{"runIds":["run_demo"],"callCount":2,"promptTokens":13,"completionTokens":5,"latencyMsTotal":4,"costUsdMicros":0,"byProvider":{"stub":{"calls":2,"promptTokens":13,"completionTokens":5,"latencyMs":4,"costUsdMicros":0}},"byTask":{"classify":{"calls":1,"latencyMs":3},"extract":{"calls":1,"latencyMs":1}},"note":"Sanitized: no doc text, messages, or PII."}

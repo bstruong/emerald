@@ -85,7 +85,7 @@ pnpm --filter @taxprep/contracts test
 pnpm --filter @taxprep/agent test
 ```
 
-Sanitized evidence: synthetic fixtures only; InferenceMetric rows log provider/tokens/latency without doc contents. No real PII or real doc hashes.
+Sanitized evidence: `writeRunArtifacts(resultsDir, store.list())` writes gitignored `results/metrics.jsonl` + `run-summary.json` (tokens/latency/cost only). Sample table from `fixtures/synthetic/run-summary.sample.json`: stub demo 2 calls, 13/5 tokens, 4 ms, 0 µUSD. No real PII or doc hashes.
 
 ## What v1 supports / does not
 
@@ -99,7 +99,7 @@ Sapphire (finance Vault + tiered tools) → **Emerald** (tax Vault + frontier ag
 
 ## Status
 
-Phases 0-5 landed: contracts, redact, extract, engines, review UI, packet scaffold, Alpha scenarios, public synthetic demo.
+Phases 0-5 landed: contracts, redact, extract, engines, review UI, packet scaffold, Alpha scenarios, public demo, cost/latency run summary. Phase 6 (TY2026 remap) waits on IRS/FTB form publish.
 
 ## Disclaimer
 

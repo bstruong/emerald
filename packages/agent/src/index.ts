@@ -73,10 +73,12 @@ export {
   TIER2_TOOL_NAMES,
 } from "./tools.js";
 
-export type { InferenceMetric, InferenceMetricStore } from "./metrics.js";
+export type { InferenceMetric, InferenceMetricStore, RunSummary } from "./metrics.js";
 export {
   createMemoryMetricStore,
   metricFromResponse,
+  summarizeRun,
+  writeRunArtifacts,
 } from "./metrics.js";
 export { structuredOutputWithMetrics } from "./instrumented.js";
 
