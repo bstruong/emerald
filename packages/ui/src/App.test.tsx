@@ -152,3 +152,41 @@ describe("App return summary", () => {
     root.unmount();
   });
 });
+
+describe("App packet tab", () => {
+  it("shows checklist table after generate on packet nav", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+        if (String(input).includes("/api/packet") && init?.method === "POST") {
+          return Response.json({
+            checklist: [{ formId: "f1040", purpose: "Federal", mailTo: "IRS", copiesToKeep: 1 }],
+            forms: [{ formId: "f1040", byteLength: 18432 }],
+          });
+        }
+        return Response.json({ documents: [] });
+      }),
+    );
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(createElement(App));
+    });
+    const packetNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "packet");
+    await act(async () => {
+      packetNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await act(async () => {
+      host.querySelector("[data-testid='packet-button']")?.dispatchEvent(
+        new MouseEvent("click", { bubbles: true }),
+      );
+    });
+    await vi.waitFor(() => {
+      const table = host.querySelector("[data-testid='packet-checklist']")?.textContent ?? "";
+      expect(table).toMatch(/f1040/);
+      expect(table).toMatch(/18432 B/);
+    });
+    root.unmount();
+  });
+});
