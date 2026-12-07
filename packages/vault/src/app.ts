@@ -5,6 +5,7 @@ import {
   StubRedactor,
   type Redactor,
 } from "@taxprep/redact";
+import { computeApprovedReturn, seedMoneyFields } from "./return-summary.js";
 
 export type HealthResponse = {
   ok: true;
@@ -69,17 +70,18 @@ export function createApp(
     if (!file.name.toLowerCase().endsWith(".pdf")) throw new Error("only PDF uploads are accepted");
     const rawText = await file.text();
     const redacted = await redactor.redact(rawText);
+    const tokenFields = redacted.entries.map((e, i) => ({
+      id: `field_${String(i + 1)}`,
+      path: e.piiType,
+      value: e.token,
+      status: "pending" as const,
+    }));
     const doc: VaultDocument = {
       id: `doc_${String(nextId++)}`,
       name: file.name,
       sizeBytes: file.size,
       rawText,
-      fields: redacted.entries.map((e, i) => ({
-        id: `field_${String(i + 1)}`,
-        path: e.piiType,
-        value: e.token,
-        status: "pending",
-      })),
+      fields: [...tokenFields, ...seedMoneyFields(rawText, tokenFields.length)],
     };
     store.push(doc);
     return c.json(meta(doc), 201);
@@ -121,6 +123,8 @@ export function createApp(
     field.status = "edited";
     return c.json(field);
   });
+
+  app.get("/api/return", (c) => c.json(computeApprovedReturn(store)));
 
   return app;
 }
