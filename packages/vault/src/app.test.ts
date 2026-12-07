@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { COMPLETE_PACKET_VALUES } from "@taxprep/forms-pdf";
 import { PipelineRedactor, StubRedactor } from "@taxprep/redact";
 import { createApp, type VaultDocument } from "./app.js";
 
@@ -107,5 +108,19 @@ describe("Vault redacted preview", () => {
     const gap = await blocked.request("/api/signoff", { method: "POST" });
     expect(gap.status).toBe(409);
     expect(((await gap.json()) as { signedOff: boolean }).signedOff).toBe(false);
+
+    const flag = {
+      fieldName: "wagesLine1a", kind: "empty_required", message: "empty",
+      citation: "1040-instr-synth 1040 line 1a", citationBody: "body",
+      providers: ["anthropic", "xai"], disagreement: true,
+    };
+    const flagged = createApp(store, new PipelineRedactor(new StubRedactor()), COMPLETE_PACKET_VALUES, [flag]);
+    const hdr = { "content-type": "application/json" };
+    expect((await flagged.request("/api/signoff", { method: "POST", headers: hdr, body: "{}" })).status).toBe(409);
+    const acked = await flagged.request("/api/signoff", {
+      method: "POST", headers: hdr,
+      body: JSON.stringify({ acknowledgedKeys: [`${flag.fieldName}|${flag.kind}|${flag.citation}`] }),
+    });
+    expect(((await acked.json()) as { signedOff: boolean }).signedOff).toBe(true);
   });
 });

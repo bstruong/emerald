@@ -7,6 +7,11 @@ type BlankFieldReport = {
   blanks: Array<{ fieldName: string; classification: string; reason: string; citation: string }>;
   unmappedFields: string[];
 };
+type ReviewFlagGroup = {
+  fieldName: string; kind: string; message: string; citation: string;
+  citationBody: string; providers: string[]; disagreement: boolean;
+};
+const flagAckKey = (f: ReviewFlagGroup) => `${f.fieldName}|${f.kind}|${f.citation}`;
 type PacketPreview = {
   checklist: Array<{ formId: string; purpose: string; mailTo: string; copiesToKeep: number }>;
   forms: Array<{ formId: string; byteLength: number }>;
@@ -82,8 +87,11 @@ export function App() {
   const [signedOff, setSignedOff] = useState(false);
   const [packet, setPacket] = useState<PacketPreview | null>(null);
   const [blankReports, setBlankReports] = useState<BlankFieldReport[]>([]);
+  const [reviewFlags, setReviewFlags] = useState<ReviewFlagGroup[]>([]);
+  const [ackedFlags, setAckedFlags] = useState<Record<string, boolean>>({});
   const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
+  const allFlagsAcked = reviewFlags.every((f) => ackedFlags[flagAckKey(f)]);
 
   async function generatePacket() {
     setBusy(true);
@@ -212,6 +220,15 @@ export function App() {
                   )
                   .finally(() => setBusy(false));
               }
+              if (id === "signoff") {
+                void fetch("/api/review-flags").then(async (res) => {
+                  if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+                  setReviewFlags(((await res.json()) as { groups: ReviewFlagGroup[] }).groups);
+                  setAckedFlags({});
+                }).catch((err: unknown) =>
+                  setNote(`Review flags failed: ${err instanceof Error ? err.message : String(err)}`),
+                );
+              }
             }}
           >
             {id}
@@ -332,33 +349,46 @@ export function App() {
           </>
         ) : screen === "signoff" ? (
           <>
-            <p className="lbl">Sign-off blocked while any required packet field is empty.</p>
-            <button
-              type="button"
-              data-testid="signoff-button"
-              disabled={busy || signedOff}
+            <p className="lbl">Ack every second-opinion flag before sign-off. Advisory only.</p>
+            <table data-testid="review-flags" className="summary-table">
+              <thead><tr><th>Ack</th><th>Field</th><th>Kind</th><th>Providers</th><th>Citation</th></tr></thead>
+              <tbody>
+                {reviewFlags.length === 0 ? (
+                  <tr><td colSpan={5}>No second-opinion flags</td></tr>
+                ) : reviewFlags.map((f) => {
+                  const key = flagAckKey(f);
+                  return (
+                    <tr key={key}>
+                      <td>
+                        <button type="button" data-testid={`ack-${key}`} disabled={signedOff || !!ackedFlags[key]}
+                          onClick={() => setAckedFlags((prev) => ({ ...prev, [key]: true }))}>
+                          {ackedFlags[key] ? "Acked" : "Ack"}
+                        </button>
+                      </td>
+                      <td>{f.fieldName}</td>
+                      <td>{f.kind}{f.disagreement ? " (disagree)" : ""}</td>
+                      <td>{f.providers.join(",")}</td>
+                      <td>{f.citation}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <button type="button" data-testid="signoff-button" disabled={busy || signedOff || !allFlagsAcked}
               onClick={() => {
                 setBusy(true);
-                void fetch("/api/signoff", { method: "POST" })
-                  .then(async (res) => {
-                    const body = (await res.json()) as {
-                      signedOff: boolean;
-                      error?: string;
-                      blankFieldReports?: BlankFieldReport[];
-                    };
-                    setBlankReports(body.blankFieldReports ?? []);
-                    if (!res.ok) {
-                      throw new Error(body.error ?? `HTTP ${String(res.status)}`);
-                    }
-                    setSignedOff(body.signedOff);
-                    setNote(body.signedOff ? "signed off" : "sign-off failed");
-                  })
-                  .catch((err: unknown) =>
-                    setNote(`Sign-off failed: ${err instanceof Error ? err.message : String(err)}`),
-                  )
+                void fetch("/api/signoff", {
+                  method: "POST", headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ acknowledgedKeys: reviewFlags.filter((f) => ackedFlags[flagAckKey(f)]).map(flagAckKey) }),
+                }).then(async (res) => {
+                  const body = (await res.json()) as { signedOff: boolean; error?: string; blankFieldReports?: BlankFieldReport[] };
+                  setBlankReports(body.blankFieldReports ?? []);
+                  if (!res.ok) throw new Error(body.error ?? `HTTP ${String(res.status)}`);
+                  setSignedOff(body.signedOff);
+                  setNote(body.signedOff ? "signed off" : "sign-off failed");
+                }).catch((err: unknown) => setNote(`Sign-off failed: ${err instanceof Error ? err.message : String(err)}`))
                   .finally(() => setBusy(false));
-              }}
-            >
+              }}>
               {signedOff ? "Signed off" : "Sign off return"}
             </button>
             <BlankFieldPanel reports={blankReports} />
