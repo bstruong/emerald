@@ -42,7 +42,7 @@ pnpm dev:ui      # Vite SPA; proxies /health to Vault in dev
 
 ## Status
 
-Phase 0 scaffold: monorepo, invariants, CI stubs, Vault health route, minimal UI shell. Tax engine, redaction LLM, and PDF fill are stubs that compile and test. See design notes in the Emerald project store for full architecture.
+Phases 0-4 landed (contracts, redact, extract, engines, review UI, packet scaffold). Phase 5: Alpha-compatible scenarios under `scenarios/tax-prep-pipeline/` (engine oracle first).
 
 ## Disclaimer
 

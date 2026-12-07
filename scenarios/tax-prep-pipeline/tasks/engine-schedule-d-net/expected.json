@@ -1,0 +1,27 @@
+{
+  "forms": [
+    {
+      "payerToken": "[PAYER_4]",
+      "accountToken": "[ACCOUNT_3]",
+      "lots": [
+        {
+          "descriptionToken": "[PAYER_5]",
+          "proceedsCents": 100000,
+          "basisCents": 80000,
+          "washSaleLossDisallowedCents": 0,
+          "term": "long",
+          "covered": true
+        },
+        {
+          "descriptionToken": "[PAYER_5]",
+          "proceedsCents": 50000,
+          "basisCents": 70000,
+          "washSaleLossDisallowedCents": 5000,
+          "term": "short",
+          "covered": true
+        }
+      ]
+    }
+  ],
+  "netCents": 5000
+}
