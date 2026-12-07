@@ -162,7 +162,19 @@ describe("App packet tab", () => {
           return Response.json({
             checklist: [{ formId: "f1040", purpose: "Federal", mailTo: "IRS", copiesToKeep: 1 }],
             forms: [{ formId: "f1040", byteLength: 18432 }],
+            blankFieldReports: [{
+              formId: "f1040",
+              unmappedFields: [],
+              blanks: [{ fieldName: "paidPreparer", classification: "n/a", reason: "empty n/a field", citation: "self" }],
+            }],
           });
+        }
+        if (String(input).includes("/api/signoff") && init?.method === "POST") {
+          return Response.json({
+            signedOff: false,
+            error: "pdf blank-field gate failed",
+            blankFieldReports: [],
+          }, { status: 409 });
         }
         return Response.json({ documents: [] });
       }),
@@ -186,6 +198,20 @@ describe("App packet tab", () => {
       const table = host.querySelector("[data-testid='packet-checklist']")?.textContent ?? "";
       expect(table).toMatch(/f1040/);
       expect(table).toMatch(/18432 B/);
+      expect(host.querySelector("[data-testid='blank-field-report']")?.textContent).toMatch(/paidPreparer/);
+    });
+    const signNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "signoff");
+    await act(async () => {
+      signNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    await act(async () => {
+      host.querySelector("[data-testid='signoff-button']")?.dispatchEvent(
+        new MouseEvent("click", { bubbles: true }),
+      );
+    });
+    await vi.waitFor(() => {
+      expect(host.querySelector("[data-testid='signoff-status']")?.textContent).toMatch(/blank-field gate/);
+      expect(host.querySelector("[data-testid='blank-field-report']")).toBeTruthy();
     });
     root.unmount();
   });

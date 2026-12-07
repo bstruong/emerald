@@ -62,6 +62,7 @@ function assertAllFieldsReviewed(store: VaultDocument[]): void {
 export function createApp(
   store: VaultDocument[] = [],
   redactor: Redactor = new PipelineRedactor(new StubRedactor()),
+  packetValues: Record<string, string> = COMPLETE_PACKET_VALUES,
 ): Hono {
   const app = new Hono();
   let nextId = 1;
@@ -152,11 +153,24 @@ export function createApp(
 
   app.get("/api/signoff", (c) => c.json({ signedOff }));
 
-  app.post("/api/signoff", (c) => {
+  app.post("/api/signoff", async (c) => {
     assertAllFieldsReviewed(store);
+    let preview;
+    try {
+      preview = await buildPacket({ signedOff: true, values: packetValues });
+    } catch (err) {
+      return c.json(
+        {
+          signedOff: false,
+          error: err instanceof Error ? err.message : String(err),
+          blankFieldReports: [],
+        },
+        409,
+      );
+    }
     computeApprovedReturn(store);
     signedOff = true;
-    return c.json({ signedOff: true });
+    return c.json({ signedOff: true, blankFieldReports: preview.blankFieldReports });
   });
 
   app.post("/api/packet", async (c) => {
@@ -165,7 +179,7 @@ export function createApp(
     }
     const packet = await buildPacket({
       signedOff: true,
-      values: COMPLETE_PACKET_VALUES,
+      values: packetValues,
     });
     return c.json({
       ok: true,
@@ -174,6 +188,7 @@ export function createApp(
         formId: f.formId,
         byteLength: f.pdfBytes.byteLength,
       })),
+      blankFieldReports: packet.blankFieldReports,
     });
   });
 

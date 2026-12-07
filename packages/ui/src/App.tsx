@@ -2,10 +2,47 @@ import { useState } from "react";
 
 type Screen = "upload" | "documents" | "fields" | "summary" | "signoff" | "packet";
 type VaultDocument = { id: string; name: string; sizeBytes: number };
+type BlankFieldReport = {
+  formId: string;
+  blanks: Array<{ fieldName: string; classification: string; reason: string; citation: string }>;
+  unmappedFields: string[];
+};
 type PacketPreview = {
   checklist: Array<{ formId: string; purpose: string; mailTo: string; copiesToKeep: number }>;
   forms: Array<{ formId: string; byteLength: number }>;
+  blankFieldReports: BlankFieldReport[];
 };
+function BlankFieldPanel({ reports }: { reports: BlankFieldReport[] }) {
+  const rows = reports.flatMap((r) => r.blanks.map((b) => ({ formId: r.formId, ...b })));
+  return (
+    <table data-testid="blank-field-report" className="summary-table">
+      <thead>
+        <tr>
+          <th>Form</th>
+          <th>Field</th>
+          <th>Class</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 ? (
+          <tr>
+            <td colSpan={4}>No empty AcroForm fields</td>
+          </tr>
+        ) : (
+          rows.map((r) => (
+            <tr key={`${r.formId}.${r.fieldName}`}>
+              <td>{r.formId}</td>
+              <td>{r.fieldName}</td>
+              <td>{r.classification}</td>
+              <td>{r.reason}</td>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  );
+}
 type FieldRow = {
   id: string;
   path: string;
@@ -44,6 +81,7 @@ export function App() {
   const [summary, setSummary] = useState<ReturnSummary | null>(null);
   const [signedOff, setSignedOff] = useState(false);
   const [packet, setPacket] = useState<PacketPreview | null>(null);
+  const [blankReports, setBlankReports] = useState<BlankFieldReport[]>([]);
   const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
 
@@ -53,7 +91,12 @@ export function App() {
       const res = await fetch("/api/packet", { method: "POST" });
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
       const body = (await res.json()) as PacketPreview & { ok?: boolean };
-      setPacket({ checklist: body.checklist, forms: body.forms });
+      setPacket({
+        checklist: body.checklist,
+        forms: body.forms,
+        blankFieldReports: body.blankFieldReports ?? [],
+      });
+      setBlankReports(body.blankFieldReports ?? []);
       setNote(`packet forms=${body.forms.map((f) => f.formId).join(",")}`);
     } catch (err) {
       setPacket(null);
@@ -289,6 +332,7 @@ export function App() {
           </>
         ) : screen === "signoff" ? (
           <>
+            <p className="lbl">Sign-off blocked while any required packet field is empty.</p>
             <button
               type="button"
               data-testid="signoff-button"
@@ -297,8 +341,15 @@ export function App() {
                 setBusy(true);
                 void fetch("/api/signoff", { method: "POST" })
                   .then(async (res) => {
-                    if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-                    const body = (await res.json()) as { signedOff: boolean };
+                    const body = (await res.json()) as {
+                      signedOff: boolean;
+                      error?: string;
+                      blankFieldReports?: BlankFieldReport[];
+                    };
+                    setBlankReports(body.blankFieldReports ?? []);
+                    if (!res.ok) {
+                      throw new Error(body.error ?? `HTTP ${String(res.status)}`);
+                    }
                     setSignedOff(body.signedOff);
                     setNote(body.signedOff ? "signed off" : "sign-off failed");
                   })
@@ -310,6 +361,7 @@ export function App() {
             >
               {signedOff ? "Signed off" : "Sign off return"}
             </button>
+            <BlankFieldPanel reports={blankReports} />
             <div className="status" data-testid="signoff-status">{note}</div>
           </>
         ) : screen === "packet" ? (
@@ -344,6 +396,7 @@ export function App() {
                 })}
               </tbody>
             </table>
+            <BlankFieldPanel reports={packet?.blankFieldReports ?? blankReports} />
             <div className="status" data-testid="packet-status">{note}</div>
           </>
         ) : (
