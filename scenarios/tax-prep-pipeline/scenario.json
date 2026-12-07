@@ -1,0 +1,13 @@
+{
+  "id": "tax-prep-pipeline",
+  "title": "Emerald TY2026 tax-prep pipeline evals",
+  "taxYear": 2026,
+  "notes": "Alpha-compatible deterministic tasks. No LLM judges.",
+  "qualification": {
+    "engine-schedule-d-net": { "gate_pass_at_1": 1.0 },
+    "isolation-no-pii-egress": { "gate_pass_at_1": 1.0 },
+    "extract-w2-fields": { "graded_pass_at_1": 0.9 },
+    "redact-w2-basic": { "recall_min": 0.99 }
+  },
+  "tasks": ["engine-schedule-d-net"]
+}

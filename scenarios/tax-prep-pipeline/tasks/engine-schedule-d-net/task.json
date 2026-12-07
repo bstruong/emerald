@@ -1,0 +1,7 @@
+{
+  "id": "engine-schedule-d-net",
+  "skill": "engine",
+  "grader": "oracle",
+  "executor": "nop",
+  "description": "Schedule D / 8949 lot netting on integer cents (no model)."
+}
