@@ -1,4 +1,8 @@
-export type ProviderId = "anthropic" | "openai" | "stub";
+export type ProviderId = "anthropic" | "openai" | "google" | "xai" | "stub";
+
+/** Hosted vendors: Claude, GPT, Gemini, Grok. */
+export const HOSTED_PROVIDER_IDS = ["anthropic", "openai", "google", "xai"] as const;
+export type HostedProviderId = (typeof HOSTED_PROVIDER_IDS)[number];
 
 export type ChatMessage = {
   role: "system" | "user" | "assistant";
@@ -24,7 +28,7 @@ export type StructuredOutputResponse = {
 
 /**
  * Hosted frontier provider interface.
- * Claude and GPT adapters implement this; domain code selects by config only.
+ * Claude, GPT, Gemini, and Grok adapters implement this; domain code selects by config only.
  */
 export interface FrontierProvider {
   readonly provider: ProviderId;
@@ -51,20 +55,37 @@ export class StubFrontierProvider implements FrontierProvider {
   }
 }
 
-export function createProvider(provider: ProviderId): FrontierProvider {
-  switch (provider) {
-    case "stub":
-      return new StubFrontierProvider();
-    case "anthropic":
-    case "openai":
-      throw new Error(
-        `Provider adapter not implemented yet: ${provider}. Use stub in Phase 0.`,
-      );
-    default: {
-      const _exhaustive: never = provider;
-      throw new Error(`Unknown provider: ${String(_exhaustive)}`);
-    }
+/**
+ * Scripted/fake adapter for CI: no network, no API keys.
+ * anthropic=Claude, openai=GPT, google=Gemini, xai=Grok.
+ */
+export class FakeFrontierProvider implements FrontierProvider {
+  constructor(readonly provider: HostedProviderId) {}
+
+  async structuredOutput(
+    request: StructuredOutputRequest,
+  ): Promise<StructuredOutputResponse> {
+    return {
+      provider: this.provider,
+      model: request.model,
+      data: {},
+      promptTokens: 0,
+      completionTokens: 0,
+      latencyMs: 0,
+    };
   }
+}
+
+export function isHostedProviderId(id: string): id is HostedProviderId {
+  return (HOSTED_PROVIDER_IDS as readonly string[]).includes(id);
+}
+
+/** Fake/scripted by default (CI, no live keys). Live adapters land later behind the same interface. */
+export function createProvider(provider: ProviderId): FrontierProvider {
+  if (provider === "stub") return new StubFrontierProvider();
+  if (isHostedProviderId(provider)) return new FakeFrontierProvider(provider);
+  const _exhaustive: never = provider;
+  throw new Error(`Unknown provider: ${String(_exhaustive)}`);
 }
 
 export {

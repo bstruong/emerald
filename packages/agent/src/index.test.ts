@@ -1,27 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { createProvider, StubFrontierProvider } from "./index.js";
+import {
+  createProvider,
+  FakeFrontierProvider,
+  HOSTED_PROVIDER_IDS,
+  StubFrontierProvider,
+} from "./index.js";
+
+const sampleReq = {
+  model: "ci-model",
+  messages: [{ role: "user" as const, content: "classify [PERSON_1]" }],
+  schemaName: "FormType",
+  schema: { type: "object" },
+};
 
 describe("StubFrontierProvider", () => {
   it("returns empty structured data without network", async () => {
-    const provider = new StubFrontierProvider();
-    const result = await provider.structuredOutput({
-      model: "stub-model",
-      messages: [{ role: "user", content: "classify [PERSON_1]" }],
-      schemaName: "FormType",
-      schema: { type: "object" },
-    });
+    const result = await new StubFrontierProvider().structuredOutput(sampleReq);
     expect(result.provider).toBe("stub");
     expect(result.data).toEqual({});
   });
 });
 
 describe("createProvider", () => {
-  it("creates stub provider", () => {
+  it("creates stub and fake hosted adapters (no live keys)", async () => {
     expect(createProvider("stub")).toBeInstanceOf(StubFrontierProvider);
-  });
-
-  it("fails loud for unimplemented adapters", () => {
-    expect(() => createProvider("anthropic")).toThrow(/not implemented/);
+    for (const id of HOSTED_PROVIDER_IDS) {
+      const p = createProvider(id);
+      expect(p).toBeInstanceOf(FakeFrontierProvider);
+      expect(p.provider).toBe(id);
+      const out = await p.structuredOutput(sampleReq);
+      expect(out.provider).toBe(id);
+      expect(out.data).toEqual({});
+    }
   });
 });
 
