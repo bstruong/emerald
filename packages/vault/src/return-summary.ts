@@ -26,7 +26,16 @@ export function seedMoneyFields(rawText: string, startAt: number): FieldRow[] {
     const m = rawText.match(re);
     if (!m?.[1]) continue;
     n += 1;
-    out.push({ id: `field_${String(n)}`, path, value: String(dollarsToCents(m[1])), status: "pending" });
+    // federal withheld uses a lower demo confidence to exercise the warn badge
+    const confidence = path === "federalWithheldCents" ? 81 : 97;
+    out.push({
+      id: `field_${String(n)}`,
+      path,
+      value: String(dollarsToCents(m[1])),
+      status: "pending",
+      confidence,
+      source: m[0],
+    });
   }
   return out;
 }
