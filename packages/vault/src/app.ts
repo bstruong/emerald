@@ -5,7 +5,7 @@ import {
   StubRedactor,
   type Redactor,
 } from "@taxprep/redact";
-import { buildPacket } from "@taxprep/forms-pdf";
+import { buildPacket, COMPLETE_PACKET_VALUES } from "@taxprep/forms-pdf";
 import { computeApprovedReturn, seedMoneyFields } from "./return-summary.js";
 
 export type HealthResponse = {
@@ -165,7 +165,7 @@ export function createApp(
     }
     const packet = await buildPacket({
       signedOff: true,
-      values: { filingStatus: "single" },
+      values: COMPLETE_PACKET_VALUES,
     });
     return c.json({
       ok: true,

@@ -1,4 +1,6 @@
 import { PDFDocument } from "pdf-lib";
+import { PACKET_MANIFESTS, type CompletenessContext, type PacketFormId } from "./manifest.js";
+import { assertPdfBlankFieldGate, type BlankFieldReport } from "./readback.js";
 
 export type MailingChecklistItem = {
   formId: string;
@@ -10,6 +12,7 @@ export type MailingChecklistItem = {
 export type PacketResult = {
   checklist: MailingChecklistItem[];
   forms: Array<{ formId: string; pdfBytes: Uint8Array }>;
+  blankFieldReports: BlankFieldReport[];
 };
 
 export function buildMailingChecklist(): MailingChecklistItem[] {
@@ -19,23 +22,38 @@ export function buildMailingChecklist(): MailingChecklistItem[] {
   ];
 }
 
-async function stubPdf(): Promise<Uint8Array> {
+/** Fill path only (read-back never calls this). */
+async function fillPacketForm(formId: PacketFormId, values: Record<string, string>): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.addPage();
+  const page = doc.addPage();
+  const form = doc.getForm();
+  let y = 720;
+  for (const field of PACKET_MANIFESTS[formId]) {
+    const tf = form.createTextField(field.fieldName);
+    tf.setText(values[field.fieldName] ?? "");
+    tf.addToPage(page, { x: 40, y, width: 220, height: 12 });
+    y -= 14;
+  }
   return doc.save();
 }
 
-/** Build filled stub PDFs + checklist. Fail loud without sign-off. */
+/** Build filled PDFs + checklist. Blocks without sign-off or on blank-field gate. */
 export async function buildPacket(args: {
   signedOff: boolean;
   values: Record<string, string>;
 }): Promise<PacketResult> {
   if (!args.signedOff) throw new Error("sign-off required before packet generation");
-  void args.values;
+  const filingStatus: CompletenessContext["filingStatus"] =
+    args.values.filingStatus === "married_filing_jointly" ? "married_filing_jointly" : "single";
+  const ctx: CompletenessContext = { filingStatus, values: args.values };
   const checklist = buildMailingChecklist();
-  const forms = [];
+  const forms: PacketResult["forms"] = [];
+  const blankFieldReports: BlankFieldReport[] = [];
   for (const item of checklist) {
-    forms.push({ formId: item.formId, pdfBytes: await stubPdf() });
+    const formId = item.formId as PacketFormId;
+    const pdfBytes = await fillPacketForm(formId, args.values);
+    blankFieldReports.push(await assertPdfBlankFieldGate(formId, pdfBytes, ctx));
+    forms.push({ formId, pdfBytes });
   }
-  return { checklist, forms };
+  return { checklist, forms, blankFieldReports };
 }

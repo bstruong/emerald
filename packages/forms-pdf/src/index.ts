@@ -37,3 +37,7 @@ export {
   assertPacketCompleteness, F1040_MANIFEST, F540_MANIFEST, PACKET_MANIFESTS, validateFormCompleteness,
   type CompletenessContext, type CompletenessIssue, type FieldRequirement, type ManifestField, type PacketFormId,
 } from "./manifest.js";
+export {
+  assertPdfBlankFieldGate, buildBlankFieldReport, COMPLETE_PACKET_VALUES, reportBlocksPacket,
+  type BlankFieldReport,
+} from "./readback.js";
