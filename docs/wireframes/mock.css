@@ -1,0 +1,13 @@
+:root{--bg:#f3f0e8;--ink:#1c2418;--muted:#4d5a46;--accent:#2f5d3a;--panel:#fffdf7;--border:#c9d0c0;--warn:#8a4b12;--ok:#1f6b3a;--hi:#fff3bf}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 "IBM Plex Sans",Segoe UI,sans-serif;background:radial-gradient(circle at top left,#e7efe3,var(--bg) 55%);color:var(--ink)}
+.shell{max-width:920px;margin:0 auto;padding:1rem 1.1rem 2rem}h1{font:600 1.6rem/1.2 "Source Serif 4",Georgia,serif;margin:0}.sub{color:var(--muted);margin:.2rem 0 1rem}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1rem}nav a,nav span{border:1px solid var(--accent);padding:.35rem .65rem;text-decoration:none;color:var(--ink);background:#eef5ee}nav .on{background:var(--accent);color:#f7fff8}
+.panel{background:var(--panel);border:1px solid var(--border);padding:.85rem}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 .35rem}
+.box{border:1px dashed var(--border);padding:.6rem;min-height:7rem;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;background:#fafaf6}
+.vault{border-color:#a33}.frontier{border-color:var(--accent)}.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#f7fff8;padding:.4rem .7rem;font:inherit;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}.btn:disabled{opacity:.45}table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{border-bottom:1px solid var(--border);padding:.4rem;text-align:left;vertical-align:top}
+.hi{background:var(--hi)}.badge{display:inline-block;padding:.1rem .35rem;border:1px solid var(--border);font-size:.7rem}.badge.ok{border-color:var(--ok);color:var(--ok)}.badge.warn{border-color:var(--warn);color:var(--warn)}
+.money{font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}.shot{margin:0 0 2rem;padding-top:.25rem}.note{font-size:.8rem;color:var(--muted);margin:.5rem 0 0}
+.lo{display:grid;gap:.75rem}.frame{border:2px solid #333;background:#fff;padding:.5rem}.frame h2{margin:0 0 .4rem;font-size:.9rem}.wire{border:1px solid #999;min-height:3.5rem;padding:.35rem;color:#555;font-size:.8rem}.row{display:flex;gap:.35rem}.cell{flex:1;border:1px solid #bbb;min-height:2.2rem;padding:.25rem}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
