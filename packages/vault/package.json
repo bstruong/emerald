@@ -25,6 +25,7 @@
     "@hono/node-server": "^1.19.6",
     "@taxprep/contracts": "workspace:*",
     "@taxprep/engine": "workspace:*",
+    "@taxprep/forms-pdf": "workspace:*",
     "@taxprep/redact": "workspace:*",
     "hono": "^4.10.6"
   },

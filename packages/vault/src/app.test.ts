@@ -65,13 +65,17 @@ describe("Vault redacted preview", () => {
     expect(computation.agiCents).toBe(8_500_000);
     expect(computation.federalTaxCents).toBeGreaterThan(0);
     expect(computation.caTaxCents).toBeGreaterThan(0);
-    expect((await app.request("/api/packet", { method: "POST" })).status).toBe(500);
+    expect((await app.request("/api/packet", { method: "POST" })).status).toBe(403);
     expect(await (await app.request("/api/signoff", { method: "POST" })).json()).toEqual({
       signedOff: true,
     });
-    expect(await (await app.request("/api/packet", { method: "POST" })).json()).toEqual({
-      ok: true,
-      status: "signed_off_ready",
-    });
+    const packet = (await (await app.request("/api/packet", { method: "POST" })).json()) as {
+      ok: boolean;
+      checklist: Array<{ formId: string }>;
+      forms: Array<{ formId: string; byteLength: number }>;
+    };
+    expect(packet.ok).toBe(true);
+    expect(packet.checklist.map((c) => c.formId)).toEqual(["f1040", "f540"]);
+    expect(packet.forms.every((f) => f.byteLength > 0)).toBe(true);
   });
 });

@@ -217,8 +217,13 @@ export function App() {
                 void fetch("/api/packet", { method: "POST" })
                   .then(async (res) => {
                     if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-                    const body = (await res.json()) as { status: string };
-                    setNote(`packet=${body.status}`);
+                    const body = (await res.json()) as {
+                      checklist: Array<{ formId: string }>;
+                      forms: Array<{ formId: string }>;
+                    };
+                    setNote(
+                      `packet forms=${body.forms.map((f) => f.formId).join(",")}; checklist=${String(body.checklist.length)}`,
+                    );
                   })
                   .catch((err: unknown) =>
                     setNote(`Packet failed: ${err instanceof Error ? err.message : String(err)}`),
