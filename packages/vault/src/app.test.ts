@@ -80,16 +80,32 @@ describe("Vault redacted preview", () => {
     expect(computation.federalTaxCents).toBeGreaterThan(0);
     expect(computation.caTaxCents).toBeGreaterThan(0);
     expect((await app.request("/api/packet", { method: "POST" })).status).toBe(403);
-    expect(await (await app.request("/api/signoff", { method: "POST" })).json()).toEqual({
-      signedOff: true,
-    });
+    const signed = (await (await app.request("/api/signoff", { method: "POST" })).json()) as {
+      signedOff: boolean;
+      blankFieldReports: unknown[];
+    };
+    expect(signed.signedOff).toBe(true);
+    expect(signed.blankFieldReports).toHaveLength(2);
     const packet = (await (await app.request("/api/packet", { method: "POST" })).json()) as {
       ok: boolean;
       checklist: Array<{ formId: string }>;
       forms: Array<{ formId: string; byteLength: number }>;
+      blankFieldReports: unknown[];
     };
     expect(packet.ok).toBe(true);
     expect(packet.checklist.map((c) => c.formId)).toEqual(["f1040", "f540"]);
     expect(packet.forms.every((f) => f.byteLength > 0)).toBe(true);
+    expect(packet.blankFieldReports).toHaveLength(2);
+
+    const gapStore: VaultDocument[] = [{
+      id: "d1", name: "x.pdf", sizeBytes: 1, rawText: "x",
+      fields: [{ id: "f1", path: "SSN", value: "[SSN_1]", status: "approved", confidence: 99, source: "SSN" }],
+    }];
+    const blocked = createApp(gapStore, new PipelineRedactor(new StubRedactor()), {
+      filingStatus: "single", primaryName: "[PERSON_1]",
+    });
+    const gap = await blocked.request("/api/signoff", { method: "POST" });
+    expect(gap.status).toBe(409);
+    expect(((await gap.json()) as { signedOff: boolean }).signedOff).toBe(false);
   });
 });
