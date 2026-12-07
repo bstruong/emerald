@@ -1,17 +1,36 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { createApp } from "./app.js";
+import { PipelineRedactor, StubRedactor } from "@taxprep/redact";
+import { createApp, type VaultDocument } from "./app.js";
 
-describe("Vault documents", () => {
-  it("accepts PDF upload and lists it", async () => {
-    const store: { id: string; name: string; sizeBytes: number }[] = [];
-    const app = createApp(store);
+const w2Text = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "../../../fixtures/synthetic/w2-basic/document.txt"),
+  "utf8",
+);
+
+describe("Vault redacted preview", () => {
+  it("redacts uploaded W-2 fixture text without leaking SSN", async () => {
+    const store: VaultDocument[] = [];
+    const app = createApp(store, new PipelineRedactor(new StubRedactor()));
     const form = new FormData();
-    form.set("file", new File([new Uint8Array([1, 2, 3])], "w2.pdf", { type: "application/pdf" }));
+    form.set("file", new File([w2Text], "w2.pdf", { type: "application/pdf" }));
     const post = await app.request("/api/documents", { method: "POST", body: form });
     expect(post.status).toBe(201);
-    expect(await post.json()).toEqual({ id: "doc_1", name: "w2.pdf", sizeBytes: 3 });
+    const { id } = (await post.json()) as { id: string };
     expect(await (await app.request("/api/documents")).json()).toEqual({
-      documents: [{ id: "doc_1", name: "w2.pdf", sizeBytes: 3 }],
+      documents: [{ id, name: "w2.pdf", sizeBytes: w2Text.length }],
     });
+    const preview = await app.request(`/api/documents/${id}/preview`);
+    expect(preview.status).toBe(200);
+    const body = (await preview.json()) as {
+      redactedText: string;
+      entryCount: number;
+    };
+    expect(body.redactedText).toContain("[SSN_1]");
+    expect(body.redactedText).not.toMatch(/\b000-00-0001\b/);
+    expect(body.entryCount).toBeGreaterThan(0);
+    expect(JSON.stringify(body)).not.toContain("000-00-0001");
   });
 });

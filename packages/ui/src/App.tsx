@@ -7,6 +7,7 @@ const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", 
 export function App() {
   const [screen, setScreen] = useState<Screen>("upload");
   const [documents, setDocuments] = useState<VaultDocument[]>([]);
+  const [preview, setPreview] = useState("");
   const [note, setNote] = useState("Ready.");
   const [busy, setBusy] = useState(false);
 
@@ -31,6 +32,21 @@ export function App() {
       setScreen("documents");
     } catch (err) {
       setNote(`Upload failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openPreview(id: string) {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/documents/${id}/preview`);
+      if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+      const body = (await res.json()) as { redactedText: string; entryCount: number };
+      setPreview(body.redactedText);
+      setNote(`preview=${id}; entries=${String(body.entryCount)}`);
+    } catch (err) {
+      setNote(`Preview failed: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setBusy(false);
     }
@@ -64,10 +80,13 @@ export function App() {
             <ul data-testid="documents-list">
               {documents.map((d) => (
                 <li key={d.id}>
-                  {d.id}: {d.name} ({d.sizeBytes} bytes)
+                  <button type="button" disabled={busy} onClick={() => void openPreview(d.id)}>
+                    {d.id}: {d.name}
+                  </button>
                 </li>
               ))}
             </ul>
+            <pre data-testid="redacted-preview">{preview}</pre>
             <div className="status" data-testid="documents-status">{note}</div>
           </>
         ) : (

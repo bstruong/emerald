@@ -1,1 +1,1 @@
-export { createApp, type HealthResponse, type VaultDocument } from "./app.js";
+export { createApp, type HealthResponse, type VaultDocument, type DocumentMeta } from "./app.js";
