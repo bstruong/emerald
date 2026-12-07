@@ -1,0 +1,6 @@
+{
+  "blankRequiredField": "primarySsn",
+  "unmappedField": "mysteryField",
+  "throwPattern": "blank-field gate",
+  "unmappedReason": "empty field not in manifest"
+}

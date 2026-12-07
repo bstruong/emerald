@@ -1,0 +1,7 @@
+{
+  "id": "packet-blank-field-gate",
+  "skill": "packet",
+  "grader": "oracle",
+  "executor": "nop",
+  "description": "Blank-field PDF gate: complete pass; blank required and unmapped fail loud."
+}
