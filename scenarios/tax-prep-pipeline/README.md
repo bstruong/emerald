@@ -11,6 +11,7 @@ Deterministic graders only. Hosted models are never asked whether an answer is c
 | `extract-w2-fields` | graded Pass@1 target >= 0.90 |
 | `redact-w2-basic` | recall >= 0.99 |
 | `classify-form-type` | gate Pass@1 = 1.0 |
+| `packet-blank-field-gate` | gate Pass@1 = 1.0 |
 
 ## Run graded tasks locally
 

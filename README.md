@@ -77,6 +77,7 @@ Scenario: `scenarios/tax-prep-pipeline/` (set `ALPHA_ROOT` later for an Alpha ha
 | `extract-w2-fields` | graded Pass@1 >= 0.90 |
 | `classify-form-type` | Pass@1 = 1.0 |
 | `engine-schedule-d-net` | Pass@1 = 1.0 |
+| `packet-blank-field-gate` | Pass@1 = 1.0 |
 
 ```bash
 pnpm --filter @taxprep/engine test
