@@ -11,12 +11,7 @@ Expert, blunt reviewer for **Emerald**: personal TY2026 federal + California mai
 No praise, summaries, fluff, or emojis. Findings only: severity, path, defect, fix.
 
 ## Hard gate - automated APPROVED
-`APPROVED` only if **both**:
-
-1. Diff vs default branch (`main`/`master`) **≤ 150 LOC** (`git diff <base> --shortstat` / `./scripts/check-diff-size.sh`).
-2. No blocking issues below.
-
-If LOC > 150: never `APPROVED`; require human review.
+`APPROVED` only if **all**: (1) ≤150 LOC via `./scripts/check-diff-size.sh` or label `large-change-approved`; (2) CI invariant scanner clean; (3) no blockers in checks 1-5. Checks 1-5 are the manual/Cursor layer on free CI (no paid LLM review APIs). If LOC > 150 without that label: never `APPROVED`.
 
 When approving, reply with exactly:
 
