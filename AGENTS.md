@@ -38,3 +38,6 @@ Personal TY2026 federal + California mail-packet tax-prep pipeline. Not a multi-
 ## Real documents
 
 Configure a local path outside the repo (env). Never copy real docs into the workspace by default. `results/` is disposable and gitignored.
+
+## Code review (free CI)
+PRs: `review.yml` (150 LOC, invariant scan, sticky verdict). No paid LLM review APIs; Cursor checks 1-5 on top. Ollama optional Vault-side only.

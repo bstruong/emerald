@@ -6,6 +6,12 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${ROOT}"
 MAX_LOC="${MAX_DIFF_LOC:-150}"
 
+# CI sets ALLOW_LARGE_DIFF=1 when the PR has label large-change-approved.
+if [[ "${ALLOW_LARGE_DIFF:-0}" == "1" ]]; then
+  echo "✓ Size gate overridden (large-change-approved)."
+  exit 0
+fi
+
 resolve_base() {
   if [[ -n "${DIFF_BASE:-}" ]]; then
     echo "${DIFF_BASE}"

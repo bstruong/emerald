@@ -1,0 +1,42 @@
+name: Review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: size
+        continue-on-error: true
+        env:
+          DIFF_BASE: ${{ github.event.pull_request.base.sha }}
+          ALLOW_LARGE_DIFF: ${{ contains(github.event.pull_request.labels.*.name, 'large-change-approved') && '1' || '0' }}
+        run: ./scripts/check-diff-size.sh
+      - id: inv
+        continue-on-error: true
+        run: node ./scripts/scan-invariants.mjs
+      - id: verdict
+        run: |
+          S="${{ steps.size.outcome }}"; I="${{ steps.inv.outcome }}"
+          if [[ "$S$I" == successsuccess ]]; then
+            echo "verdict=APPROVED" >> "$GITHUB_OUTPUT"
+            echo "b1=Size + invariant scanner passed (mechanical CI)." >> "$GITHUB_OUTPUT"
+            echo "b2=Checks 1-5 remain the Cursor/manual layer." >> "$GITHUB_OUTPUT"
+          else
+            echo "verdict=FLAGGED" >> "$GITHUB_OUTPUT"
+            [[ "$S" == success ]] && echo "b1=Size gate passed." >> "$GITHUB_OUTPUT" || echo "b1=>150 LOC without large-change-approved." >> "$GITHUB_OUTPUT"
+            [[ "$I" == success ]] && echo "b2=Invariant scanner clean." >> "$GITHUB_OUTPUT" || echo "b2=Invariant scanner found blockers." >> "$GITHUB_OUTPUT"
+          fi
+      - if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: ./scripts/post-shrek-review.sh "${{ steps.verdict.outputs.verdict }}" "${{ steps.verdict.outputs.b1 }}" "${{ steps.verdict.outputs.b2 }}"
+      - if: steps.verdict.outputs.verdict != 'APPROVED'
+        run: exit 1
