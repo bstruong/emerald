@@ -21,8 +21,8 @@ flowchart LR
   Extract -->|proposed fields| Review
 ```
 
-1. **Vault (local):** ingest, redact/tokenize, Hono review API, Vite SPA, tax engine, pdf-lib fill, re-id.
-2. **Frontier:** redacted text and opaque tokens only, via one provider interface (Claude and GPT interchangeable).
+1. **Vault (local):** ingest, redact/tokenize, Hono review API, Vite SPA, tax engine, pdf-lib fill, re-id. Binds to `127.0.0.1` by default; no authn/authz (single-operator localhost only; do not expose to a network).
+2. **Frontier:** redacted text and opaque tokens only, via one provider interface (Claude and GPT interchangeable). Hosted provider API keys stay in local env (never committed).
 3. **Human:** sole authority to approve fields and unlock the mailing packet.
 
 Real tax documents never enter git. Fixtures under `fixtures/synthetic/` only (names like `SYNTHETIC Payroll`, masks `***-**-0000`).
@@ -80,7 +80,7 @@ Scenario: `scenarios/tax-prep-pipeline/` (set `ALPHA_ROOT` later for an Alpha ha
 | `packet-blank-field-gate` | Pass@1 = 1.0 |
 | `second-opinion-review` | Pass@1 = 1.0 |
 
-Completeness gate: required-field manifests + PDF blank-field read-back block the packet. Second-opinion review is advisory only (Zod flags need FTS5 citations; agreement never auto-approves; Brian acks flags on sign-off).
+Completeness gate: required-field manifests + PDF blank-field read-back block the packet. Second-opinion review is advisory only (Zod flags need FTS5 citations; agreement never auto-approves; the human operator acks flags on sign-off).
 
 ```bash
 pnpm --filter @taxprep/engine test
