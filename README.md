@@ -4,7 +4,7 @@ Personal TY2026 federal + California mail-packet tax-prep pipeline. LLMs extract
 
 ## Why it exists
 
-End reliance on TurboTax for one filer's own return, and publish public evidence for Forward Deployed / Applied AI hiring: Vault privacy boundary, frontier agent loop, and Alpha-style deterministic evals on synthetic docs only.
+End reliance on TurboTax for one filer's own return with a local-first, privacy-preserving tax-prep review path: a Vault privacy boundary, a frontier agent loop over redacted tokens only, and Alpha-style deterministic evals on synthetic docs only.
 
 ## Privacy boundary
 
@@ -100,7 +100,7 @@ Sanitized evidence: `writeRunArtifacts(resultsDir, store.list())` writes gitigno
 
 ## Progression
 
-Sapphire (finance Vault + tiered tools) → **Emerald** (tax Vault + frontier agent + engine) → Alpha (deterministic graders over both).
+Sapphire (finance Vault + tiered tools), then **Emerald** (tax Vault + frontier agent + engine), then Alpha (deterministic graders over both).
 
 ## Status
 

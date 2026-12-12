@@ -1,6 +1,6 @@
 # Emerald review UI wireframes
 
-**Search result (2026-12-07):** No prior wireframes, Figma, Excalidraw, SVG mocks, or `apps/web` design files existed in this repo. Only the Phase 4 Vite SPA (`packages/ui`) and synthetic PDFs under `fixtures/synthetic/` were present. These mocks were added to document the intended hiring-visible review flow.
+**Search result (2026-12-07):** No prior wireframes, Figma, Excalidraw, SVG mocks, or `apps/web` design files existed in this repo. Only the Phase 4 Vite SPA (`packages/ui`) and synthetic PDFs under `fixtures/synthetic/` were present. These mocks were added to document the intended Vault review flow.
 
 Synthetic data only (`SYNTHETIC Payroll`, `[SSN_1]`, fake Springfield address).
 
@@ -26,4 +26,4 @@ Closed: confidence/source, Vault vs frontier preview, labelled federal+CA summar
 |-----------|-------|
 | Dense review-table polish | Structural screens shipped; visual density still lighter than hi-fi mocks |
 
-Mocks remain the hiring-visible design reference; the SPA is the running Vault review path.
+Mocks remain the design reference for the review UI; the SPA is the running Vault review path.
