@@ -112,4 +112,4 @@ Not tax advice. Not a commercial product. Mail-file personal use only.
 
 ## License / IRS form blanks
 
-Code is personal-use. Official IRS/FTB AcroForm PDFs are **not** redistributed here: download year-pinned blanks from IRS/FTB, point a local path via env, never commit filled returns or real docs. `results/` is disposable and gitignored.
+Code is MIT (see `LICENSE`). Official IRS/FTB AcroForm PDFs are **not** redistributed here: download year-pinned blanks from IRS/FTB, point a local path via env, never commit filled returns or real docs. `results/` is disposable and gitignored.
