@@ -1,43 +1,45 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Emerald hi-fi mocks</title>
 <link rel="stylesheet" href="mock.css"><body><div class="shell">
-<section class="shot" id="hi-shell"><h1>Emerald</h1><p class="sub">Vault review shell. Default deny until you approve each field.</p>
-<nav aria-label="Review steps"><span class="on">upload</span><a href="#hi-preview">documents</a><a href="#hi-fields">fields</a><a href="#hi-summary">summary</a><a href="#hi-signoff">signoff</a><a href="#hi-packet">packet</a></nav>
+<section class="shot" id="hi-shell"><header class="brand"><h1>Emerald</h1>
+<p class="lede">Vault review shell. Default deny until you approve each field.</p></header>
+<nav class="steps" aria-label="Review steps"><span class="step on">Upload</span><a class="step" href="#hi-preview">Preview</a><a class="step" href="#hi-fields">Fields</a><a class="step" href="#hi-summary">Summary</a><a class="step" href="#hi-signoff">Sign-off</a><a class="step" href="#hi-packet">Packet</a></nav>
 <p class="note">Synthetic household TY2026. Tokens like [SSN_1] only on frontier path.</p></section>
 
-<section class="shot panel" id="hi-upload"><p class="lbl">Upload</p>
-<p>Drop a born-digital PDF into the local Vault. Real docs never enter git.</p>
-<button class="btn" type="button">Choose SYNTHETIC W-2.pdf</button>
-<div class="note">status: Ready. accept=.pdf only</div></section>
+<section class="shot panel" id="hi-upload"><h2 class="panel-title">Upload</h2>
+<p class="panel-copy">Drop a born-digital PDF into the local Vault. Real docs stay off git.</p>
+<div class="upload-zone"><span class="upload-zone-title">Choose a PDF</span><span class="upload-zone-hint">Accepts .pdf only. One file at a time.</span>
+<button class="btn" type="button">Choose SYNTHETIC W-2.pdf</button></div>
+<div class="note">status: Ready.</div></section>
 
-<section class="shot panel" id="hi-preview"><p class="lbl">Redacted preview</p>
-<p>Left: Vault original (local). Right: what the frontier model sees.</p>
-<div class="grid2">
-<div><p class="lbl vault">Vault original</p><div class="box vault">Employer: SYNTHETIC Payroll Inc
+<section class="shot panel" id="hi-preview"><h2 class="panel-title">Preview</h2>
+<p class="panel-copy">Left is Vault original (local). Right is what a frontier model can see.</p>
+<ul class="doc-list"><li><button class="btn doc-btn on" type="button">doc_1: SYNTHETIC W-2.pdf</button></li></ul>
+<div class="preview-grid">
+<div><p class="lbl">Vault original (local)</p><div class="box vault">Employer: SYNTHETIC Payroll Inc
 EIN: 00-0000001
 Employee: Alex Synthetic
 SSN: 000-00-0001
-Address: 100 Fake Street, Springfield CA 99999
 Wages: 85000.00</div></div>
-<div><p class="lbl frontier">Frontier payload</p><div class="box frontier">Employer: [PAYER_1]
+<div><p class="lbl">Frontier redacted</p><div class="box frontier">Employer: [PAYER_1]
 EIN: [EIN_1]
 Employee: [PERSON_1]
 SSN: [SSN_1]
-Address: [ADDR_1]
 Wages: 8500000 cents</div></div>
-</div>
-<div class="note">Egress scanner blocks SSN/EIN-shaped leaks before hosted calls.</div></section>
+</div></section>
 
-<section class="shot panel" id="hi-fields"><p class="lbl">Field approve / edit</p>
-<table><thead><tr><th>Path</th><th>Value</th><th>Conf</th><th>Source (redacted)</th><th></th></tr></thead>
-<tbody>
-<tr><td>ssnToken</td><td>[SSN_1]</td><td><span class="badge ok">0.99</span></td><td class="hi">SSN: [SSN_1]</td><td><button class="btn" type="button">approve</button> <button class="btn ghost" type="button">edit</button></td></tr>
-<tr><td>wagesCents</td><td class="money">8500000</td><td><span class="badge ok">0.97</span></td><td class="hi">Wages tips other compensation: 85000.00</td><td><button class="btn" type="button">approve</button> <button class="btn ghost" type="button">edit</button></td></tr>
-<tr><td>federalWithheldCents</td><td class="money">1200000</td><td><span class="badge warn">0.81</span></td><td>Federal income tax withheld: 12000.00</td><td><button class="btn" type="button">approve</button> <button class="btn ghost" type="button">edit</button></td></tr>
-</tbody></table>
-<div class="note">Amounts shown as integer cents. Identity edits stay tokenized. Status pending until approve.</div></section>
+<section class="shot panel" id="hi-fields"><h2 class="panel-title">Fields</h2>
+<p class="panel-copy">Approve or edit each extracted value. Default deny until you say yes.</p>
+<ul class="field-list">
+<li class="field-card"><div class="field-row"><span class="field-path">ssnToken</span><span class="money">[SSN_1]</span><span class="badge ok">0.99</span></div><div class="hi">SSN: [SSN_1]</div>
+<div class="field-actions"><button class="btn" type="button">Approve</button> <button class="btn ghost" type="button">Edit</button></div></li>
+<li class="field-card"><div class="field-row"><span class="field-path">wagesCents</span><span class="money">8500000</span><span class="badge ok">0.97</span></div><div class="hi">Wages tips other compensation: 85000.00</div>
+<div class="field-actions"><button class="btn" type="button">Approve</button> <button class="btn ghost" type="button">Edit</button></div></li>
+<li class="field-card"><div class="field-row"><span class="field-path">federalWithheldCents</span><span class="money">1200000</span><span class="badge warn">0.81</span></div><div class="hi">Federal income tax withheld: 12000.00</div>
+<div class="field-actions"><button class="btn" type="button">Approve</button> <button class="btn ghost" type="button">Edit</button></div></li>
+</ul></section>
 
-<section class="shot panel" id="hi-summary"><p class="lbl">Return summary</p>
-<p>Deterministic TypeScript engine. LLMs never do this math.</p>
+<section class="shot panel" id="hi-summary"><h2 class="panel-title">Summary</h2>
+<p class="panel-copy">Deterministic TypeScript engine. LLMs never do this math.</p>
 <table>
 <tr><th>Line</th><th>Cents</th><th>How</th></tr>
 <tr><td>Federal AGI</td><td class="money">8623450</td><td>W-2 wages + INT + DIV + Schedule D net</td></tr>
@@ -45,21 +47,30 @@ Wages: 8500000 cents</div></div>
 <tr><td>Federal tax</td><td class="money">845120</td><td>Ordinary brackets + QDCGT worksheet</td></tr>
 <tr><td>CA Form 540 tax</td><td class="money">312400</td><td>CA taxable income + mental health tax</td></tr>
 </table>
-<div class="note">Worksheet expanders cite engine modules (@taxprep/engine), not model prose.</div></section>
+<div class="worksheet"><strong>Worksheet lines (@taxprep/engine)</strong></div></section>
 
-<section class="shot panel" id="hi-signoff"><p class="lbl">Human sign-off</p>
-<p>Packet stays locked until every field is approved and you sign off.</p>
-<ul><li>Fields pending: 0</li><li>Engine: federal + CA computed</li><li>Isolation gate: no PII in frontier transcripts</li></ul>
-<button class="btn" type="button">Sign off return</button>
-<div class="note">POST /api/signoff requires complete approvals. Default deny.</div></section>
+<section class="shot panel" id="hi-signoff"><h2 class="panel-title">Sign-off</h2>
+<p class="panel-copy">Ack every second-opinion flag before you sign. Advisory only; you still decide.</p>
+<section class="report-card flags-panel"><h3 class="report-title">Second-opinion flags</h3>
+<table><tr><th>Ack</th><th>Field</th><th>Kind</th><th>Providers</th><th>Citation</th></tr>
+<tr><td><button class="btn" type="button">Ack</button></td><td>wagesLine1a</td><td>empty_required <span class="badge flag">disagree</span></td><td>anthropic,xai</td><td>1040-instr-synth 1040 line 1a</td></tr>
+</table></section>
+<button class="btn primary-wide" type="button">Sign off return</button>
+<section class="report-card blank-report"><h3 class="report-title">Blank field report</h3>
+<table><tr><th>Form</th><th>Field</th><th>Class</th><th>Reason</th></tr>
+<tr><td>f1040</td><td>paidPreparer</td><td><span class="badge blank">n/a</span></td><td>empty n/a field</td></tr>
+</table></section></section>
 
-<section class="shot panel" id="hi-packet"><p class="lbl">PDF packet preview</p>
-<p>After sign-off: stub AcroForm fills + mailing checklist. Before: HTTP 403.</p>
+<section class="shot panel" id="hi-packet"><h2 class="panel-title">Packet</h2>
+<p class="panel-copy">PDF packet preview. Locked until sign-off (HTTP 403).</p>
+<button class="btn primary-wide" type="button">Generate packet</button>
 <table>
 <tr><th>Form</th><th>Mail to</th><th>Stub size</th></tr>
 <tr><td>f1040</td><td>IRS</td><td class="money">18432 B</td></tr>
 <tr><td>f540</td><td>FTB</td><td class="money">15360 B</td></tr>
 </table>
-<button class="btn" type="button">Generate packet</button>
-<div class="note">Official blanks stay outside git (local env path). Keep a copy for your records.</div></section>
+<section class="report-card blank-report"><h3 class="report-title">Blank field report</h3>
+<table><tr><th>Form</th><th>Field</th><th>Class</th><th>Reason</th></tr>
+<tr><td>f1040</td><td>paidPreparer</td><td><span class="badge blank">n/a</span></td><td>empty n/a field</td></tr>
+</table></section></section>
 </div></body></html>
