@@ -1,14 +1,29 @@
 :root {
   color-scheme: light;
-  --bg: #f3f0e8;
-  --ink: #1c2418;
-  --muted: #4d5a46;
-  --accent: #2f5d3a;
-  --panel: #fffdf7;
-  --border: #c9d0c0;
-  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
-  line-height: 1.45;
-  background: radial-gradient(circle at top left, #e7efe3, var(--bg) 55%);
+  --bg: #f4efe6;
+  --bg-wash: #ebe3d4;
+  --ink: #1a1a1a;
+  --muted: #5c5348;
+  --accent: #1f7a4c;
+  --accent-ink: #f4fff8;
+  --panel: #fffaf2;
+  --border: #1a1a1a;
+  --border-soft: #c9bfb0;
+  --shadow: #1a1a1a;
+  --focus: #1f5cff;
+  --ok: #1f7a4c;
+  --warn: #b35c1a;
+  --blank: #c43c3c;
+  --flag: #2a5ea8;
+  --hi: #ffe08a;
+  --radius: 14px;
+
+  --bw: 2.5px;
+  --soff: 4px;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  background: radial-gradient(ellipse 80% 50% at 10% -10%, var(--bg-wash), transparent 55%), var(--bg);
   color: var(--ink);
 }
 
@@ -21,44 +36,91 @@ body {
   min-height: 100vh;
 }
 
-main {
-  max-width: 40rem;
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.shell {
+  max-width: 42rem;
   margin: 0 auto;
-  padding: 3rem 1.25rem;
+  padding: 2.75rem 1.25rem 4rem;
 }
 
-h1 {
-  font-family: "Source Serif 4", Georgia, serif;
-  font-weight: 600;
-  font-size: 2.25rem;
-  margin: 0 0 0.5rem;
-  letter-spacing: -0.02em;
+.brand h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5vw, 3rem);
+  line-height: 1.1;
+  margin: 0 0 0.55rem;
+  letter-spacing: -0.03em;
+  display: inline-block;
+  background-image: linear-gradient(transparent 70%, #b8e0c8 70%);
 }
 
-p {
-  margin: 0 0 1rem;
+.lede {
+  margin: 0 0 1.5rem;
   color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 34rem;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1.5rem;
 }
 
 .panel {
-  margin-top: 1.5rem;
-  padding: 1rem 1.1rem;
+  margin-top: 0;
+  padding: 1.25rem 1.35rem;
   background: var(--panel);
-  border: 1px solid var(--border);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--soff) var(--soff) 0 var(--shadow);
 }
 
 button {
   appearance: none;
-  border: 1px solid var(--accent);
+  border: var(--bw) solid var(--border);
   background: var(--accent);
-  color: #f7fff8;
-  padding: 0.55rem 0.95rem;
+  color: var(--accent-ink);
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
+  box-shadow: 3px 3px 0 var(--shadow);
 }
 
-button:hover {
-  filter: brightness(1.05);
+button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+button.step {
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0.45rem 0.95rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: var(--soff) var(--soff) 0 var(--shadow);
+}
+
+button.step.on {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .status {

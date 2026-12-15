@@ -103,7 +103,7 @@ describe("App field confidence", () => {
     await vi.waitFor(() => {
       expect(host.querySelector("[data-testid='documents-list']")).toBeTruthy();
     });
-    const fieldsNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "fields");
+    const fieldsNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "Fields");
     await act(async () => {
       fieldsNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
@@ -139,7 +139,7 @@ describe("App return summary", () => {
     await act(async () => {
       root.render(createElement(App));
     });
-    const summaryNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "summary");
+    const summaryNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "Summary");
     await act(async () => {
       summaryNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
@@ -192,7 +192,7 @@ describe("App packet tab", () => {
     await act(async () => {
       root.render(createElement(App));
     });
-    const packetNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "packet");
+    const packetNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "Packet");
     await act(async () => {
       packetNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
@@ -205,7 +205,7 @@ describe("App packet tab", () => {
       expect(host.querySelector("[data-testid='packet-checklist']")?.textContent).toMatch(/f1040/);
       expect(host.querySelector("[data-testid='blank-field-report']")?.textContent).toMatch(/paidPreparer/);
     });
-    const signNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "signoff");
+    const signNav = [...host.querySelectorAll("button")].find((b) => b.textContent === "Sign-off");
     await act(async () => {
       signNav?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
