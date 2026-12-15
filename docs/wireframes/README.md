@@ -20,10 +20,8 @@ Open the HTML files in a browser (self-contained CSS, no build step).
 
 ## Gaps vs shipped UI (`packages/ui`)
 
-Closed: confidence/source, Vault vs frontier preview, labelled federal+CA summary, packet nav + checklist.
+Closed: confidence/source, Vault vs frontier preview, labelled federal+CA summary, packet nav + checklist, blank-field report, second-opinion flags with ack, 37signals-style tokens and shell.
 
-| Remaining | Notes |
-|-----------|-------|
-| Dense review-table polish | Structural screens shipped; visual density still lighter than hi-fi mocks |
+Hi-fi mocks track the shipped warm-paper look: chunky borders, offset shadows, Upload/Preview/Fields/Summary/Sign-off/Packet nav, and report cards on Sign-off and Packet.
 
 Mocks remain the design reference for the review UI; the SPA is the running Vault review path.
