@@ -307,45 +307,57 @@ export function App() {
           </>
         ) : screen === "fields" ? (
           <>
-            <ul data-testid="fields-list">
-              {fields.map((f) => (
-                <li key={f.id}>
-                  <div>
-                    {f.path}={f.value} [{f.status}]{" "}
-                    <span
-                      className={f.confidence >= 90 ? "badge ok" : "badge warn"}
-                      data-testid={`confidence-${f.id}`}
-                    >
-                      {(f.confidence / 100).toFixed(2)}
-                    </span>
-                  </div>
-                  <div className="source hi" data-testid={`source-${f.id}`}>
-                    {f.source}
-                  </div>
-                  <button
-                    type="button"
-                    data-testid={`approve-${f.id}`}
-                    disabled={busy || f.status !== "pending"}
-                    onClick={() => void mutateField(f.id, "approve")}
-                  >
-                    approve
-                  </button>
-                  <button
-                    type="button"
-                    data-testid={`edit-${f.id}`}
-                    disabled={busy || !activeDocId}
-                    onClick={() => void mutateField(f.id, "edit", `${f.value}-edited`)}
-                  >
-                    edit
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <h2 className="panel-title">Fields</h2>
+            <p className="panel-copy">Approve or edit each extracted value. Default deny until you say yes.</p>
+            {fields.length === 0 ? (
+              <p className="empty-state">No fields loaded. Open a document, then return here.</p>
+            ) : (
+              <ul data-testid="fields-list" className="field-list">
+                {fields.map((f) => (
+                  <li key={f.id} className="field-card">
+                    <div className="field-row">
+                      <span className="field-path">{f.path}</span>
+                      <span className="field-value money">{f.value}</span>
+                      <span className="field-status">[{f.status}]</span>
+                      <span
+                        className={f.confidence >= 90 ? "badge ok" : "badge warn"}
+                        data-testid={`confidence-${f.id}`}
+                      >
+                        {(f.confidence / 100).toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="source hi" data-testid={`source-${f.id}`}>
+                      {f.source}
+                    </div>
+                    <div className="field-actions">
+                      <button
+                        type="button"
+                        data-testid={`approve-${f.id}`}
+                        disabled={busy || f.status !== "pending"}
+                        onClick={() => void mutateField(f.id, "approve")}
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        className="ghost"
+                        data-testid={`edit-${f.id}`}
+                        disabled={busy || !activeDocId}
+                        onClick={() => void mutateField(f.id, "edit", `${f.value}-edited`)}
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="status" data-testid="fields-status">{note}</div>
           </>
         ) : screen === "summary" ? (
           <>
-            <p className="lbl">Deterministic TypeScript engine. LLMs never do this math.</p>
+            <h2 className="panel-title">Summary</h2>
+            <p className="panel-copy">Deterministic TypeScript engine. LLMs never do this math.</p>
             <table data-testid="return-summary" className="summary-table">
               <thead>
                 <tr>
@@ -366,7 +378,7 @@ export function App() {
                 ))}
               </tbody>
             </table>
-            <details data-testid="worksheet-details">
+            <details data-testid="worksheet-details" className="worksheet">
               <summary>Worksheet lines (@taxprep/engine)</summary>
               <ul>
                 {(summary?.worksheets ?? []).map((w) => (
