@@ -75,6 +75,14 @@ const SUMMARY_LINES: ReadonlyArray<{
   { key: "caTaxCents", label: "CA Form 540 tax", how: "CA taxable income + mental health tax" },
 ];
 const SCREENS: readonly Screen[] = ["upload", "documents", "fields", "summary", "signoff", "packet"];
+const NAV_LABELS: Record<Screen, string> = {
+  upload: "Upload",
+  documents: "Preview",
+  fields: "Fields",
+  summary: "Summary",
+  signoff: "Sign-off",
+  packet: "Packet",
+};
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("upload");
@@ -192,14 +200,18 @@ export function App() {
 
 
   return (
-    <main>
-      <h1>Emerald</h1>
-      <p>Vault review shell. Default deny until you approve each field.</p>
-      <nav aria-label="Review steps">
+    <main className="shell">
+      <header className="brand">
+        <h1>Emerald</h1>
+        <p className="lede">Vault review shell. Default deny until you approve each field.</p>
+      </header>
+      <nav aria-label="Review steps" className="steps">
         {SCREENS.map((id) => (
           <button
             key={id}
             type="button"
+            className={screen === id ? "step on" : "step"}
+            aria-current={screen === id ? "page" : undefined}
             onClick={() => {
               setScreen(id);
               if (id === "fields" && activeDocId) void loadFields(activeDocId);
@@ -231,11 +243,11 @@ export function App() {
               }
             }}
           >
-            {id}
+            {NAV_LABELS[id]}
           </button>
         ))}
       </nav>
-      <section className="panel">
+      <section className="panel" aria-live="polite">
         {screen === "upload" ? (
           <>
             <input
