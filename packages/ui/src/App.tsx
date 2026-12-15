@@ -20,32 +20,25 @@ type PacketPreview = {
 function BlankFieldPanel({ reports }: { reports: BlankFieldReport[] }) {
   const rows = reports.flatMap((r) => r.blanks.map((b) => ({ formId: r.formId, ...b })));
   return (
-    <table data-testid="blank-field-report" className="summary-table">
-      <thead>
-        <tr>
-          <th>Form</th>
-          <th>Field</th>
-          <th>Class</th>
-          <th>Reason</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.length === 0 ? (
-          <tr>
-            <td colSpan={4}>No empty AcroForm fields</td>
-          </tr>
-        ) : (
-          rows.map((r) => (
+    <section className="report-card blank-report" aria-label="Blank field report">
+      <h3 className="report-title">Blank field report</h3>
+      <p className="report-copy">Required AcroForm blanks still needing a value or an explicit n/a class.</p>
+      <table data-testid="blank-field-report" className="summary-table">
+        <thead><tr><th>Form</th><th>Field</th><th>Class</th><th>Reason</th></tr></thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr><td colSpan={4}>No empty AcroForm fields</td></tr>
+          ) : rows.map((r) => (
             <tr key={`${r.formId}.${r.fieldName}`}>
               <td>{r.formId}</td>
               <td>{r.fieldName}</td>
-              <td>{r.classification}</td>
+              <td><span className="badge blank">{r.classification}</span></td>
               <td>{r.reason}</td>
             </tr>
-          ))
-        )}
-      </tbody>
-    </table>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 type FieldRow = {
@@ -392,32 +385,38 @@ export function App() {
           </>
         ) : screen === "signoff" ? (
           <>
-            <p className="lbl">Ack every second-opinion flag before sign-off. Advisory only.</p>
-            <table data-testid="review-flags" className="summary-table">
-              <thead><tr><th>Ack</th><th>Field</th><th>Kind</th><th>Providers</th><th>Citation</th></tr></thead>
-              <tbody>
-                {reviewFlags.length === 0 ? (
-                  <tr><td colSpan={5}>No second-opinion flags</td></tr>
-                ) : reviewFlags.map((f) => {
-                  const key = flagAckKey(f);
-                  return (
-                    <tr key={key}>
-                      <td>
-                        <button type="button" data-testid={`ack-${key}`} disabled={signedOff || !!ackedFlags[key]}
-                          onClick={() => setAckedFlags((prev) => ({ ...prev, [key]: true }))}>
-                          {ackedFlags[key] ? "Acked" : "Ack"}
-                        </button>
-                      </td>
-                      <td>{f.fieldName}</td>
-                      <td>{f.kind}{f.disagreement ? " (disagree)" : ""}</td>
-                      <td>{f.providers.join(",")}</td>
-                      <td>{f.citation}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            <button type="button" data-testid="signoff-button" disabled={busy || signedOff || !allFlagsAcked}
+            <h2 className="panel-title">Sign-off</h2>
+            <p className="panel-copy">Ack every second-opinion flag before you sign. Advisory only; you still decide.</p>
+            <section className="report-card flags-panel" aria-label="Second-opinion flags">
+              <h3 className="report-title">Second-opinion flags</h3>
+              <table data-testid="review-flags" className="summary-table">
+                <thead><tr><th>Ack</th><th>Field</th><th>Kind</th><th>Providers</th><th>Citation</th></tr></thead>
+                <tbody>
+                  {reviewFlags.length === 0 ? (
+                    <tr><td colSpan={5}>No second-opinion flags</td></tr>
+                  ) : reviewFlags.map((f) => {
+                    const key = flagAckKey(f);
+                    return (
+                      <tr key={key} className={f.disagreement ? "flag-row disagree" : "flag-row"}>
+                        <td>
+                          <button type="button" className={ackedFlags[key] ? "ghost" : undefined}
+                            data-testid={`ack-${key}`} disabled={signedOff || !!ackedFlags[key]}
+                            onClick={() => setAckedFlags((prev) => ({ ...prev, [key]: true }))}>
+                            {ackedFlags[key] ? "Acked" : "Ack"}
+                          </button>
+                        </td>
+                        <td>{f.fieldName}</td>
+                        <td>{f.kind}{f.disagreement ? <span className="badge flag">disagree</span> : null}</td>
+                        <td>{f.providers.join(",")}</td>
+                        <td>{f.citation}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </section>
+            <button type="button" className="primary-wide" data-testid="signoff-button"
+              disabled={busy || signedOff || !allFlagsAcked}
               onClick={() => {
                 setBusy(true);
                 void fetch("/api/signoff", {
@@ -439,23 +438,17 @@ export function App() {
           </>
         ) : screen === "packet" ? (
           <>
-            <p className="lbl">PDF packet preview. Locked until sign-off (HTTP 403).</p>
-            <button
-              type="button"
-              data-testid="packet-button"
-              disabled={busy}
-              onClick={() => void generatePacket()}
-            >
+            <h2 className="panel-title">Packet</h2>
+            <p className="panel-copy">PDF packet preview. Locked until sign-off (HTTP 403).</p>
+            <button type="button" className="primary-wide" data-testid="packet-button" disabled={busy}
+              onClick={() => void generatePacket()}>
               Generate packet
             </button>
+            {(packet?.checklist ?? []).length === 0 ? (
+              <p className="empty-state">No packet yet. Sign off, then generate the mailing checklist.</p>
+            ) : null}
             <table data-testid="packet-checklist" className="summary-table">
-              <thead>
-                <tr>
-                  <th>Form</th>
-                  <th>Mail to</th>
-                  <th>Stub size</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Form</th><th>Mail to</th><th>Stub size</th></tr></thead>
               <tbody>
                 {(packet?.checklist ?? []).map((item) => {
                   const form = packet?.forms.find((f) => f.formId === item.formId);
