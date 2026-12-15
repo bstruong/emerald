@@ -123,11 +123,67 @@ button.step.on {
   color: var(--accent-ink);
 }
 
+.panel-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+  letter-spacing: -0.02em;
+}
+
+.panel-copy { margin: 0 0 1rem; color: var(--muted); font-size: 1rem; }
+
+.empty-state {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border: var(--bw) dashed var(--border-soft);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+}
+
+.upload-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem 1.1rem;
+  border: var(--bw) dashed var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+}
+
+.upload-zone.is-busy { opacity: 0.55; cursor: wait; }
+.upload-zone-title { font-weight: 700; font-size: 1.05rem; }
+.upload-zone-hint { color: var(--muted); font-size: 0.92rem; }
+.upload-zone input[type="file"] { margin-top: 0.55rem; font: inherit; }
+
+.doc-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+button.doc-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+button.doc-btn.on { background: var(--accent); color: var(--accent-ink); }
+
 .status {
   margin-top: 0.85rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9rem;
   white-space: pre-wrap;
+  color: var(--muted);
 }
 
 .badge {
@@ -161,32 +217,33 @@ button.step.on {
 .preview-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
 }
 
 .lbl {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--muted);
   margin: 0 0 0.35rem;
 }
 
 .box {
-  border: 1px dashed var(--border);
-  padding: 0.6rem;
-  min-height: 6rem;
+  border: var(--bw) solid var(--border-soft);
+  border-radius: 10px;
+  padding: 0.7rem;
+  min-height: 6.5rem;
   white-space: pre-wrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8rem;
-  background: #fafaf6;
+  background: #fff;
   margin: 0;
   overflow: auto;
 }
 
 .box.vault {
-  border-color: #a33;
+  border-color: var(--blank);
 }
 
 .box.frontier {
