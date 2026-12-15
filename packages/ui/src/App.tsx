@@ -250,37 +250,56 @@ export function App() {
       <section className="panel" aria-live="polite">
         {screen === "upload" ? (
           <>
-            <input
-              data-testid="upload-input"
-              type="file"
-              accept="application/pdf,.pdf"
-              disabled={busy}
-              onChange={(e) => void onUpload(e.target.files?.[0])}
-            />
+            <h2 className="panel-title">Upload</h2>
+            <p className="panel-copy">Drop a born-digital PDF into the local Vault. Real docs stay off git.</p>
+            <label className={`upload-zone${busy ? " is-busy" : ""}`}>
+              <span className="upload-zone-title">Choose a PDF</span>
+              <span className="upload-zone-hint">Accepts .pdf only. One file at a time.</span>
+              <input
+                data-testid="upload-input"
+                type="file"
+                accept="application/pdf,.pdf"
+                disabled={busy}
+                onChange={(e) => void onUpload(e.target.files?.[0])}
+              />
+            </label>
             <div className="status" data-testid="upload-status">{note}</div>
           </>
         ) : screen === "documents" ? (
           <>
-            <ul data-testid="documents-list">
-              {documents.map((d) => (
-                <li key={d.id}>
-                  <button type="button" disabled={busy} onClick={() => void openPreview(d.id)}>
-                    {d.id}: {d.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <h2 className="panel-title">Preview</h2>
+            <p className="panel-copy">Left is Vault original (local). Right is what a frontier model can see.</p>
+            {documents.length === 0 ? (
+              <p className="empty-state" data-testid="documents-empty">
+                No documents yet. Upload a PDF first, then open it here.
+              </p>
+            ) : (
+              <ul data-testid="documents-list" className="doc-list">
+                {documents.map((d) => (
+                  <li key={d.id}>
+                    <button
+                      type="button"
+                      className={activeDocId === d.id ? "doc-btn on" : "doc-btn"}
+                      disabled={busy}
+                      onClick={() => void openPreview(d.id)}
+                    >
+                      {d.id}: {d.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="preview-grid">
               <div>
                 <p className="lbl vault">Vault original (local)</p>
                 <pre data-testid="vault-original" className="box vault">
-                  {vaultOriginal}
+                  {vaultOriginal || "Open a document to see the local original text."}
                 </pre>
               </div>
               <div>
                 <p className="lbl frontier">Frontier redacted</p>
                 <pre data-testid="redacted-preview" className="box frontier">
-                  {frontierPreview}
+                  {frontierPreview || "Redacted frontier payload appears here after preview."}
                 </pre>
               </div>
             </div>
