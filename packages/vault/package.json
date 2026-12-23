@@ -28,7 +28,7 @@
     "@taxprep/engine": "workspace:*",
     "@taxprep/forms-pdf": "workspace:*",
     "@taxprep/redact": "workspace:*",
-    "hono": "^4.10.6"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@types/node": "^22.19.1",
