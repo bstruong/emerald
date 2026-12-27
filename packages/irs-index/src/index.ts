@@ -29,17 +29,32 @@ function toFtsQuery(raw: string): string {
   return terms.join(" AND ");
 }
 
-/** In-memory SQLite FTS5 index of public instruction chunks. */
-export function openIrsIndex(chunks: readonly IrsChunk[] = SEED_CHUNKS_TY2026): IrsIndex {
-  const db = new DatabaseSync(":memory:");
-  db.exec(`CREATE VIRTUAL TABLE chunks_fts USING fts5(
-    tax_year UNINDEXED, form_id UNINDEXED, line_id UNINDEXED,
-    publication UNINDEXED, section_title, body)`);
-  const insert = db.prepare(
-    `INSERT INTO chunks_fts(tax_year, form_id, line_id, publication, section_title, body) VALUES (?, ?, ?, ?, ?, ?)`,
-  );
-  for (const c of chunks) {
-    insert.run(c.taxYear, c.formId, c.lineId, c.publication, c.sectionTitle, c.body);
+/** SQLite FTS5 index of public instruction chunks. Defaults to in-memory storage. */
+export function openIrsIndex(
+  chunks: readonly IrsChunk[] = SEED_CHUNKS_TY2026,
+  filename = ":memory:",
+): IrsIndex {
+  const db = new DatabaseSync(filename);
+  const exists = db.prepare(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'chunks_fts'",
+  ).get();
+  if (!exists) {
+    try {
+      db.exec("BEGIN");
+      db.exec(`CREATE VIRTUAL TABLE chunks_fts USING fts5(
+        tax_year UNINDEXED, form_id UNINDEXED, line_id UNINDEXED,
+        publication UNINDEXED, section_title, body)`);
+      const insert = db.prepare(
+        `INSERT INTO chunks_fts(tax_year, form_id, line_id, publication, section_title, body) VALUES (?, ?, ?, ?, ?, ?)`,
+      );
+      for (const c of chunks) {
+        insert.run(c.taxYear, c.formId, c.lineId, c.publication, c.sectionTitle, c.body);
+      }
+      db.exec("COMMIT");
+    } catch (err) {
+      db.close();
+      throw err;
+    }
   }
   return {
     search({ query, formId, taxYear = 2026, limit = 5 }) {
