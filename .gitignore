@@ -42,6 +42,8 @@ packages/ui/dist/
 # Local SQLite / indexes
 *.sqlite
 *.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
 *.db
 
 # Package manager

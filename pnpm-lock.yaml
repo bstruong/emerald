@@ -139,6 +139,9 @@ importers:
       '@taxprep/forms-pdf':
         specifier: workspace:*
         version: link:../forms-pdf
+      '@taxprep/irs-index':
+        specifier: workspace:*
+        version: link:../irs-index
       '@taxprep/redact':
         specifier: workspace:*
         version: link:../redact
