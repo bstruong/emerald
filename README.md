@@ -21,7 +21,7 @@ flowchart LR
   Extract -->|proposed fields| Review
 ```
 
-1. **Vault (local):** ingest, redact/tokenize, Hono review API, Vite SPA, tax engine, pdf-lib fill, re-id. Binds to `127.0.0.1` by default and has no built-in authentication. On Watchtower, access is limited to the LAN or Tailscale behind Traefik basicAuth.
+1. **Vault (local):** ingest, redact/tokenize, Hono review API, Vite SPA, tax engine, pdf-lib fill, re-id. Binds to `127.0.0.1` by default and has no built-in authentication. In a private Kubernetes deployment, access is limited to a private network behind a reverse proxy with TLS and basicAuth.
 2. **Frontier:** redacted text and opaque tokens only, via one provider interface (Claude and GPT interchangeable). Hosted provider API keys stay in local env (never committed).
 3. **Human:** sole authority to approve fields and unlock the mailing packet.
 
@@ -45,7 +45,7 @@ pnpm dev:ui      # approve fields -> compute -> sign-off -> packet
 
 You will see: upload synthetic PDF text, redacted preview, per-field approve/edit, return summary in integer cents, sign-off gate, mailing checklist. Packet generation returns 403 until sign-off.
 
-## Production and Watchtower
+## Production and private Kubernetes deployment
 
 On a laptop, run the compiled Vault and review UI together:
 
@@ -63,13 +63,13 @@ docker build -t emerald .
 docker run --rm -p 127.0.0.1:8787:8787 emerald
 ```
 
-The container sets `VAULT_HOST=0.0.0.0`. On Watchtower, open `https://emerald.watchtower.home.arpa` from the LAN or Tailscale. Traefik terminates TLS and requires basicAuth before forwarding requests to the internal ClusterIP service. Keep this deployment private to those networks. See [SECURITY.md](SECURITY.md).
+The container sets `VAULT_HOST=0.0.0.0`. In a private Kubernetes deployment, open `https://emerald.example.com` (replace with your private hostname) from a private network. A private reverse proxy terminates TLS and requires basicAuth before forwarding requests to the internal ClusterIP service. Keep this deployment accessible only from that private network. See [SECURITY.md](SECURITY.md).
 
 ### Persistent data
 
 Set `EMERALD_DATA_DIR` to an absolute directory to store the SQLite FTS5 index (`irs-index.sqlite`) and Vault documents, field reviews, and sign-off (`vault.sqlite`). The container defaults to `/var/lib/emerald`, as does the server when `NODE_ENV=production`. On a laptop, the development server keeps state in memory unless `EMERALD_DATA_DIR` is set.
 
-On Watchtower, mount persistent storage at `/var/lib/emerald` and make it writable by UID/GID 1000. The container can run with a read-only root filesystem and a writable `/tmp`. Run a single Vault instance for each data directory.
+In a private Kubernetes deployment, mount persistent storage at `/var/lib/emerald` and make it writable by UID/GID 1000. The container can run with a read-only root filesystem and a writable `/tmp`. Run a single Vault instance for each data directory.
 
 ```bash
 docker run --rm --read-only --tmpfs /tmp \
