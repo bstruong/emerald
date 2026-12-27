@@ -12,6 +12,10 @@ The Vault, including its uploaded documents and redaction maps, remains inside t
 
 Please use GitHub private vulnerability reporting on this repository (Security tab), or open a private advisory. Do not file public issues with exploit details for unpatched problems.
 
+## Stored data
+
+`EMERALD_DATA_DIR` contains original tax document text and review state in SQLite files. Keep this directory on private, encrypted storage, restrict access to the Vault user, and protect backups with the same controls.
+
 ## Secrets
 
 Never commit `.env`, hosted model API keys, real tax documents, or redaction maps with plaintext. See `.env.example` and `AGENTS.md`.

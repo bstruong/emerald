@@ -27,6 +27,7 @@
     "@taxprep/contracts": "workspace:*",
     "@taxprep/engine": "workspace:*",
     "@taxprep/forms-pdf": "workspace:*",
+    "@taxprep/irs-index": "workspace:*",
     "@taxprep/redact": "workspace:*",
     "hono": "^4.10.6",
     "zod": "^3.25.76"

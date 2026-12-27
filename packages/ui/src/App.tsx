@@ -207,6 +207,17 @@ export function App() {
             aria-current={screen === id ? "page" : undefined}
             onClick={() => {
               setScreen(id);
+              if ((id === "documents" || id === "fields") && !activeDocId) {
+                void loadDocuments().then((docs) => {
+                  const latest = docs[docs.length - 1];
+                  if (latest) {
+                    setActiveDocId(latest.id);
+                    if (id === "fields") return loadFields(latest.id);
+                  }
+                }).catch((err: unknown) =>
+                  setNote(`Load failed: ${err instanceof Error ? err.message : String(err)}`),
+                );
+              }
               if (id === "fields" && activeDocId) void loadFields(activeDocId);
               if (id === "summary") {
                 setBusy(true);
@@ -226,6 +237,13 @@ export function App() {
                   .finally(() => setBusy(false));
               }
               if (id === "signoff") {
+                void fetch("/api/signoff").then(async (res) => {
+                  if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+                  const body = await res.json() as { signedOff: boolean };
+                  setSignedOff(body.signedOff === true);
+                }).catch((err: unknown) =>
+                  setNote(`Sign-off failed: ${err instanceof Error ? err.message : String(err)}`),
+                );
                 void fetch("/api/review-flags").then(async (res) => {
                   if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
                   setReviewFlags(((await res.json()) as { groups: ReviewFlagGroup[] }).groups);

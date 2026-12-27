@@ -1,4 +1,9 @@
-import { existsSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
+import { openIrsIndex } from "@taxprep/irs-index";
+import { COMPLETE_PACKET_VALUES } from "@taxprep/forms-pdf";
+import { PipelineRedactor, StubRedactor } from "@taxprep/redact";
+import { openVaultPersistence } from "./persistence.js";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
@@ -15,7 +20,34 @@ if (!Number.isInteger(port) || port <= 0) {
   throw new Error(`Invalid VAULT_PORT: ${String(process.env["VAULT_PORT"])}`);
 }
 
-const app = createApp();
+function resolveDataDir(): string | undefined {
+  const configured = process.env["EMERALD_DATA_DIR"];
+  const dir = configured ?? (process.env["NODE_ENV"] === "production" ? "/var/lib/emerald" : undefined);
+  if (dir !== undefined && !isAbsolute(dir)) {
+    throw new Error(`EMERALD_DATA_DIR must be an absolute path: ${dir}`);
+  }
+  if (dir !== undefined) {
+    process.umask(0o077);
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+  }
+  return dir;
+}
+
+const dataDir = resolveDataDir();
+let app: ReturnType<typeof createApp>;
+if (dataDir !== undefined) {
+  const persistence = openVaultPersistence(dataDir);
+  const indexPath = join(dataDir, "irs-index.sqlite");
+  const index = openIrsIndex(undefined, indexPath);
+  chmodSync(indexPath, 0o600);
+  app = createApp([], new PipelineRedactor(new StubRedactor()), COMPLETE_PACKET_VALUES, [], persistence);
+  process.once("exit", () => {
+    persistence.close();
+    index.close();
+  });
+} else {
+  app = createApp();
+}
 const uiDir = fileURLToPath(new URL("../../ui/dist", import.meta.url));
 if (existsSync(`${uiDir}/index.html`)) {
   serveUi(app, uiDir);
