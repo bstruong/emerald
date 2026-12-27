@@ -30,7 +30,7 @@
     "@taxprep/irs-index": "workspace:*",
     "@taxprep/redact": "workspace:*",
     "hono": "^4.10.6",
-    "zod": "^3.25.76"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/node": "^22.19.1",
