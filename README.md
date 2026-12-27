@@ -21,7 +21,7 @@ flowchart LR
   Extract -->|proposed fields| Review
 ```
 
-1. **Vault (local):** ingest, redact/tokenize, Hono review API, Vite SPA, tax engine, pdf-lib fill, re-id. Binds to `127.0.0.1` by default; no authn/authz (single-operator localhost only; do not expose to a network).
+1. **Vault (local):** ingest, redact/tokenize, Hono review API, Vite SPA, tax engine, pdf-lib fill, re-id. Binds to `127.0.0.1` by default and has no built-in authentication. On Watchtower, access is limited to the LAN or Tailscale behind Traefik basicAuth.
 2. **Frontier:** redacted text and opaque tokens only, via one provider interface (Claude and GPT interchangeable). Hosted provider API keys stay in local env (never committed).
 3. **Human:** sole authority to approve fields and unlock the mailing packet.
 
@@ -44,6 +44,26 @@ pnpm dev:ui      # approve fields -> compute -> sign-off -> packet
 ```
 
 You will see: upload synthetic PDF text, redacted preview, per-field approve/edit, return summary in integer cents, sign-off gate, mailing checklist. Packet generation returns 403 until sign-off.
+
+## Production and Watchtower
+
+On a laptop, run the compiled Vault and review UI together:
+
+```bash
+pnpm build
+pnpm --filter @taxprep/vault start   # http://127.0.0.1:8787
+```
+
+The Vault serves the built UI and `/api` from the same origin. The default `VAULT_HOST=127.0.0.1` keeps access local to the laptop.
+
+To run the container locally:
+
+```bash
+docker build -t emerald .
+docker run --rm -p 127.0.0.1:8787:8787 emerald
+```
+
+The container sets `VAULT_HOST=0.0.0.0`. On Watchtower, open `https://emerald.watchtower.home.arpa` from the LAN or Tailscale. Traefik terminates TLS and requires basicAuth before forwarding requests to the internal ClusterIP service. Keep this deployment private to those networks. See [SECURITY.md](SECURITY.md).
 
 ## Architecture
 
