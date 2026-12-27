@@ -12,6 +12,7 @@ FROM node:22-bookworm-slim AS runtime
 
 WORKDIR /app
 ENV NODE_ENV=production \
+    VAULT_HOST=0.0.0.0 \
     VAULT_PORT=8787
 
 COPY --from=build /app/package.json /app/pnpm-workspace.yaml ./
