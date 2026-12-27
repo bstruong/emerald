@@ -7,6 +7,7 @@ import {
 } from "@taxprep/redact";
 import { buildPacket, COMPLETE_PACKET_VALUES } from "@taxprep/forms-pdf";
 import { computeApprovedReturn, seedMoneyFields } from "./return-summary.js";
+import type { VaultPersistence } from "./persistence.js";
 
 export type HealthResponse = {
   ok: true;
@@ -73,10 +74,27 @@ export function createApp(
   redactor: Redactor = new PipelineRedactor(new StubRedactor()),
   packetValues: Record<string, string> = COMPLETE_PACKET_VALUES,
   reviewFlags: ReviewFlagGroup[] = [],
+  persistence?: VaultPersistence,
 ): Hono {
   const app = new Hono();
-  let nextId = 1;
-  let signedOff = false;
+  let saved = persistence?.load() ?? { documents: structuredClone(store), nextId: 1, signedOff: false };
+  if (persistence) store.splice(0, store.length, ...structuredClone(saved.documents));
+  let nextId = saved.nextId;
+  let signedOff = saved.signedOff;
+
+  function persist(): void {
+    if (!persistence) return;
+    const state = { documents: store, nextId, signedOff };
+    try {
+      persistence.save(state);
+    } catch (err) {
+      store.splice(0, store.length, ...structuredClone(saved.documents));
+      nextId = saved.nextId;
+      signedOff = saved.signedOff;
+      throw err;
+    }
+    saved = structuredClone(state);
+  }
 
   app.use(
     "*",
@@ -116,6 +134,7 @@ export function createApp(
       fields: [...tokenFields, ...seedMoneyFields(rawText, tokenFields.length)],
     };
     store.push(doc);
+    persist();
     return c.json(meta(doc), 201);
   });
 
@@ -143,6 +162,7 @@ export function createApp(
     const field = doc.fields.find((f) => f.id === c.req.param("fieldId"));
     if (!field) throw new Error("field not found");
     field.status = "approved";
+    persist();
     return c.json(field);
   });
 
@@ -156,6 +176,7 @@ export function createApp(
     if (!field) throw new Error("field not found");
     field.value = body.value;
     field.status = "edited";
+    persist();
     return c.json(field);
   });
 
@@ -193,6 +214,7 @@ export function createApp(
     }
     computeApprovedReturn(store);
     signedOff = true;
+    persist();
     return c.json({
       signedOff: true,
       blankFieldReports: preview.blankFieldReports,
