@@ -3,10 +3,10 @@
 Emerald is a single-operator tax-prep pipeline. The Vault API has no built-in authentication.
 
 - **Laptop:** keep the default loopback binding (`VAULT_HOST=127.0.0.1`).
-- **Watchtower:** the container listens on `VAULT_HOST=0.0.0.0` so traffic can reach it through a Kubernetes ClusterIP service. Expose it only at `https://emerald.watchtower.home.arpa` over the LAN or Tailscale, behind Traefik TLS and basicAuth. Apply basicAuth to the UI and the API.
-- Keep the service off the public internet. Do not configure public ingress, host ports, or router port forwarding to the Vault. Restrict access to the ClusterIP service to trusted cluster components, because any client that reaches the Vault directly bypasses Traefik authentication.
+- **Private Kubernetes deployment:** the container listens on `VAULT_HOST=0.0.0.0` so traffic can reach it through a Kubernetes ClusterIP service. Expose it only at a private hostname (for example, `https://emerald.example.com`) over a private network, behind a private reverse proxy with TLS and basicAuth. Apply basicAuth to the UI and the API.
+- Keep the service off the public internet. Do not configure public ingress, host ports, or router port forwarding to the Vault. Restrict access to the ClusterIP service to trusted cluster components, because any client that reaches the Vault directly bypasses reverse proxy authentication.
 
-The Vault, including its uploaded documents and redaction maps, remains inside the laptop or the private Watchtower deployment. Hosted models receive only redacted text and opaque tokens.
+The Vault, including its uploaded documents and redaction maps, remains inside the laptop or the private Kubernetes deployment. Hosted models receive only redacted text and opaque tokens.
 
 ## Reporting a vulnerability
 
